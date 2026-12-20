@@ -705,15 +705,15 @@
     const ta = data[startIdx + 3];
 
     const [fr, fg, fb, fa] = hexToRgba(fillHex);
-    const tol = 32;
+    const tol = 58;
 
-    if (colorsMatch(data, startIdx, fr, fg, fb, fa, 12)) {
+    if (colorsMatch(data, startIdx, fr, fg, fb, fa, 14)) {
       return true; // already same color
     }
 
     const visited = new Uint8Array(w * h);
     const stack = [sy * w + sx];
-    const toFill = [];
+    const filledPixels = [];
     let touchedBorder = false;
 
     while (stack.length > 0) {
@@ -732,7 +732,7 @@
         break;
       }
 
-      toFill.push(idx);
+      filledPixels.push(p);
       stack.push(p - 1);
       stack.push(p + 1);
       stack.push(p - w);
@@ -744,13 +744,55 @@
       return false;
     }
 
-    for (let i = 0; i < toFill.length; i++) {
-      const idx = toFill[i];
+    // 1. Kernfläche füllen
+    for (let i = 0; i < filledPixels.length; i++) {
+      const p = filledPixels[i];
+      const idx = p * 4;
       data[idx] = fr;
       data[idx + 1] = fg;
       data[idx + 2] = fb;
       data[idx + 3] = fa;
     }
+
+    // 2. Anti-Aliasing-Saum (1px Rand um die gefüllte Fläche) sanft überblenden,
+    // damit keine hellen/dunklen Fransen oder Ringe am Tipp-Punkt bleiben
+    const edgeRing = [];
+    for (let i = 0; i < filledPixels.length; i++) {
+      const p = filledPixels[i];
+      const x = p % w;
+      const y = (p - x) / w;
+      const neighbors = [
+        x > 0 ? p - 1 : -1,
+        x < w - 1 ? p + 1 : -1,
+        y > 0 ? p - w : -1,
+        y < h - 1 ? p + w : -1
+      ];
+      for (let n = 0; n < 4; n++) {
+        const np = neighbors[n];
+        if (np >= 0 && !visited[np]) {
+          visited[np] = 2;
+          edgeRing.push(np);
+        }
+      }
+    }
+
+    for (let i = 0; i < edgeRing.length; i++) {
+      const p = edgeRing[i];
+      const idx = p * 4;
+      const dr = data[idx] - tr;
+      const dg = data[idx + 1] - tg;
+      const db = data[idx + 2] - tb;
+      const dist = Math.hypot(dr, dg, db);
+      // Nur weiche Kantenpixel (kein harter Strich) leicht in die Füllfarbe ziehen
+      if (dist < 140) {
+        const blend = 0.55;
+        data[idx] = Math.round(data[idx] * (1 - blend) + fr * blend);
+        data[idx + 1] = Math.round(data[idx + 1] * (1 - blend) + fg * blend);
+        data[idx + 2] = Math.round(data[idx + 2] * (1 - blend) + fb * blend);
+        data[idx + 3] = fa;
+      }
+    }
+
     ctx.putImageData(img, 0, 0);
     if (!state.eraser) state.hasInk = true;
     saveSnapshot();
@@ -766,12 +808,26 @@
     state.drawing = true;
     const pt = getPos(e);
     const now = Date.now();
-    if (lastTapPt && now - lastTapTime < 300) {
+    if (lastTapPt && now - lastTapTime < 340) {
       const dist = Math.hypot(pt.x - lastTapPt.x, pt.y - lastTapPt.y);
-      if (dist < 28) {
+      if (dist < 32) {
         lastTapTime = 0;
         lastTapPt = null;
         state.drawing = false;
+        // Vorherigen Snapshot (vor dem 1. Tipp) wiederherstellen, damit kein Tipp-Punkt/Ring bleibt
+        if (state.history.length >= 2) {
+          const prevUrl = state.history[state.history.length - 2];
+          const img = new Image();
+          img.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            state.history.pop();
+            const fillCol = state.eraser ? '#ffffff' : state.color;
+            floodFill(pt.x, pt.y, fillCol);
+          };
+          img.src = prevUrl;
+          return;
+        }
         const fillCol = state.eraser ? '#ffffff' : state.color;
         floodFill(pt.x, pt.y, fillCol);
         return;
