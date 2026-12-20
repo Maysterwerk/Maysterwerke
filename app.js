@@ -754,43 +754,42 @@
       data[idx + 3] = fa;
     }
 
-    // 2. Anti-Aliasing-Saum (1px Rand um die gefüllte Fläche) sanft überblenden,
-    // damit keine hellen/dunklen Fransen oder Ringe am Tipp-Punkt bleiben
-    const edgeRing = [];
-    for (let i = 0; i < filledPixels.length; i++) {
-      const p = filledPixels[i];
-      const x = p % w;
-      const y = (p - x) / w;
-      const neighbors = [
-        x > 0 ? p - 1 : -1,
-        x < w - 1 ? p + 1 : -1,
-        y > 0 ? p - w : -1,
-        y < h - 1 ? p + w : -1
-      ];
-      for (let n = 0; n < 4; n++) {
-        const np = neighbors[n];
-        if (np >= 0 && !visited[np]) {
-          visited[np] = 2;
-          edgeRing.push(np);
+    // 2. Saubere Dilatation um 2px: Anti-Aliasing-Ränder (helle/graue Mischpixel)
+    // vollständig mit der Füllfarbe überdecken, ohne echte Konturen in anderer Farbe zu zerstören
+    let frontier = filledPixels;
+    for (let pass = 0; pass < 2; pass++) {
+      const nextFrontier = [];
+      for (let i = 0; i < frontier.length; i++) {
+        const p = frontier[i];
+        const x = p % w;
+        const y = (p - x) / w;
+        const neighbors = [
+          x > 0 ? p - 1 : -1,
+          x < w - 1 ? p + 1 : -1,
+          y > 0 ? p - w : -1,
+          y < h - 1 ? p + w : -1
+        ];
+        for (let n = 0; n < 4; n++) {
+          const np = neighbors[n];
+          if (np >= 0 && !visited[np]) {
+            visited[np] = 2;
+            const nIdx = np * 4;
+            const dr = data[nIdx] - tr;
+            const dg = data[nIdx + 1] - tg;
+            const db = data[nIdx + 2] - tb;
+            const distFromBg = Math.hypot(dr, dg, db);
+            // Alles, was noch eine Spur der Hintergrundfarbe hat (Anti-Aliasing-Saum), komplett füllen
+            if (pass === 0 || distFromBg < 220) {
+              data[nIdx] = fr;
+              data[nIdx + 1] = fg;
+              data[nIdx + 2] = fb;
+              data[nIdx + 3] = fa;
+              nextFrontier.push(np);
+            }
+          }
         }
       }
-    }
-
-    for (let i = 0; i < edgeRing.length; i++) {
-      const p = edgeRing[i];
-      const idx = p * 4;
-      const dr = data[idx] - tr;
-      const dg = data[idx + 1] - tg;
-      const db = data[idx + 2] - tb;
-      const dist = Math.hypot(dr, dg, db);
-      // Nur weiche Kantenpixel (kein harter Strich) leicht in die Füllfarbe ziehen
-      if (dist < 140) {
-        const blend = 0.55;
-        data[idx] = Math.round(data[idx] * (1 - blend) + fr * blend);
-        data[idx + 1] = Math.round(data[idx + 1] * (1 - blend) + fg * blend);
-        data[idx + 2] = Math.round(data[idx + 2] * (1 - blend) + fb * blend);
-        data[idx + 3] = fa;
-      }
+      frontier = nextFrontier;
     }
 
     ctx.putImageData(img, 0, 0);
