@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="app">
@@ -43,7 +44,7 @@
           <div class="mode-icon">🌐</div>
           <div>
             <h3>Online-Raum</h3>
-            <p>Echtzeit-Mehrspieler über Supabase Realtime (einfach Keys eintragen).</p>
+            <p>Direkt live gegen Freunde auf dem eigenen Smartphone spielen.</p>
           </div>
         </button>
 
@@ -77,10 +78,10 @@
       <div class="card">
         <div class="row-between">
           <h3>Spieler</h3>
-          <span class="hint">Toggle <strong>+10s</strong> für jüngere Spieler</span>
+          <span class="hint">Namen direkt antippen · <strong>+10s</strong> für jüngere</span>
         </div>
         <div class="row" style="margin-top:8px;">
-          <input type="text" id="newPlayerName" placeholder="Name eingeben..." style="flex:1;" maxlength="18" />
+          <input type="text" id="newPlayerName" placeholder="Weiteren Spieler hinzufügen..." style="flex:1;" maxlength="18" />
           <button class="btn btn-primary" id="btnAddPlayer">+</button>
         </div>
         <div id="playerList"></div>
@@ -89,23 +90,69 @@
       <button class="btn btn-accent btn-block" id="btnStartGame">Los geht's! 🎨</button>
     </section>
 
-    <!-- ONLINE SETUP -->
+    <!-- ONLINE ENTRY -->
     <section id="screen-online" class="screen">
       <div class="card">
-        <h2>Online-Raum (Supabase)</h2>
-        <p>Für Live-Räume über GitHub Pages kannst du hier deine Supabase-URL und den Anon-Key eintragen (werden nur lokal im Browser gespeichert). Das SQL-Schema findest du in der <code>README.md</code>.</p>
-        <label class="field-label" style="margin-top:12px;">Supabase URL</label>
-        <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co" />
-        <label class="field-label" style="margin-top:10px;">Supabase Anon Key</label>
-        <input type="text" id="sbKey" placeholder="eyJhbGciOi..." />
-        <label class="field-label" style="margin-top:10px;">Dein Name</label>
+        <h2>Online-Raum</h2>
+        <p>Mit fester Supabase-Verbindung – einfach Name eingeben und Raum erstellen oder beitreten.</p>
+
+        <label class="field-label" style="margin-top:12px;">Dein Name</label>
         <input type="text" id="onlineName" placeholder="z. B. Thorsten" maxlength="18" />
-        <label class="field-label" style="margin-top:10px;">Raum-Code</label>
-        <input type="text" id="onlineRoom" placeholder="z. B. MAL1" maxlength="10" />
-        <div class="row" style="margin-top:12px;">
-          <button class="btn btn-primary" id="btnOnlineJoin" style="flex:1;">Verbinden &amp; Beitreten</button>
+
+        <div class="row" style="margin-top:10px; align-items:center;">
+          <button class="toggle-chip" id="onlineExtraToggle">+10s Extra-Zeit für mich</button>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <button class="btn btn-accent" id="btnOnlineCreate" style="flex:1;">Neuen Raum erstellen</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid rgba(255,255,255,0.08); margin:16px 0;" />
+
+        <label class="field-label">Oder bestehendem Raum beitreten</label>
+        <div class="row">
+          <input type="text" id="onlineRoom" placeholder="CODE (z. B. MAL4)" maxlength="8" style="flex:1; text-transform:uppercase;" />
+          <button class="btn btn-primary" id="btnOnlineJoin">Beitreten</button>
         </div>
         <p id="onlineStatus" class="hint" style="margin-top:10px;"></p>
+      </div>
+    </section>
+
+    <!-- ONLINE LOBBY -->
+    <section id="screen-online-lobby" class="screen">
+      <div class="card center-box">
+        <span class="badge">Online-Lobby</span>
+        <div class="room-code-badge" id="lobbyRoomCode">MAL4</div>
+        <p class="hint">Teile diesen Code mit den anderen Spielern.</p>
+      </div>
+
+      <div class="card" id="onlineHostSettings">
+        <h3>Runden-Einstellungen</h3>
+        <label class="field-label">Rundenanzahl</label>
+        <div class="pill-group" id="onlineRoundsPills"></div>
+
+        <label class="field-label" style="margin-top:12px;">Zeit pro Runde</label>
+        <div class="pill-group" id="onlineTimePills"></div>
+
+        <label class="field-label" style="margin-top:12px;">Farben pro Runde: <span id="onlineColorCountLabel">6</span></label>
+        <input type="range" id="onlineColorCountRange" min="3" max="10" value="6" style="width:100%;" />
+      </div>
+
+      <div class="card">
+        <h3>Mitspieler im Raum</h3>
+        <div id="onlinePlayerList"></div>
+      </div>
+
+      <button class="btn btn-accent btn-block hidden" id="btnOnlineStart">Runde starten! 🎨</button>
+      <p id="onlineLobbyWait" class="hint" style="text-align:center;">Warte darauf, dass der Host das Spiel startet...</p>
+    </section>
+
+    <!-- ONLINE WAITING -->
+    <section id="screen-waiting" class="screen">
+      <div class="card center-box">
+        <span class="badge" id="waitingBadge">Bitte warten</span>
+        <h2 id="waitingTitle">Bild abgegeben!</h2>
+        <p id="waitingDesc">Warte auf die anderen Spieler...</p>
       </div>
     </section>
 

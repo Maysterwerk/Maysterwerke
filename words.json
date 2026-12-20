@@ -1,71 +1,1393 @@
 {
-  "version": 1,
+  "version": 2,
   "categories": {
     "tiere": {
       "label": "Tiere",
       "emoji": "🐾",
       "words": [
-        "Katze", "Dackel", "Pinguin", "Oktopus", "Elefant", "Giraffe", "Frosch", "Schildkröte",
-        "Igel", "Schmetterling", "Delfin", "Eule", "Biber", "Flamingo", "Känguru", "Panda",
-        "Schnecke", "Marienkäfer", "Hase", "Löwe", "Fuchs", "Qualle", "Pferd", "Papagei"
+        {
+          "word": "Katze",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ec4899"
+          ]
+        },
+        {
+          "word": "Dackel",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Pinguin",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#3b82f6",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Oktopus",
+          "colors": [
+            "#111827",
+            "#a855f7",
+            "#ec4899",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Elefant",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#ec4899",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Giraffe",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Frosch",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#84cc16",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Schildkröte",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#92400e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Igel",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Schmetterling",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#a855f7",
+            "#f59e0b",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Delfin",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#ec4899"
+          ]
+        },
+        {
+          "word": "Eule",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Biber",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#3b82f6",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Flamingo",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#06b6d4",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Känguru",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Panda",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#84cc16",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Schnecke",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Marienkäfer",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#22c55e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Hase",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ec4899",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Löwe",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Fuchs",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Qualle",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#ec4899",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Pferd",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Papagei",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#22c55e",
+            "#3b82f6",
+            "#f59e0b"
+          ]
+        }
       ]
     },
     "essen": {
       "label": "Essen",
       "emoji": "🍕",
       "words": [
-        "Pizza", "Eisbecher", "Brezel", "Wassermelone", "Burger", "Pfannkuchen", "Cupcake", "Spaghetti",
-        "Apfel", "Banane", "Donut", "Popcorn", "Käsebrot", "Pommes", "Erdbeere", "Brokkoli",
-        "Schokoladentafel", "Geburtstagstorte", "Spiegelei", "Croissant", "Lutscher", "Karotte"
+        {
+          "word": "Pizza",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#22c55e",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Eisbecher",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#92400e",
+            "#f59e0b",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Brezel",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Wassermelone",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#22c55e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Burger",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#22c55e",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Pfannkuchen",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ef4444",
+            "#ec4899"
+          ]
+        },
+        {
+          "word": "Cupcake",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#92400e",
+            "#f59e0b",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Spaghetti",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#ef4444",
+            "#22c55e",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Apfel",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#22c55e",
+            "#92400e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Banane",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Donut",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#92400e",
+            "#f59e0b",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Popcorn",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#ef4444",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Käsebrot",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Pommes",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#ef4444",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Erdbeere",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#22c55e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Brokkoli",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#84cc16",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Schokoladentafel",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ec4899",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Geburtstagstorte",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#f59e0b",
+            "#3b82f6",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Spiegelei",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#ef4444",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Croissant",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Lutscher",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#ef4444",
+            "#06b6d4",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Karotte",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#22c55e",
+            "#84cc16"
+          ]
+        }
       ]
     },
     "gegenstaende": {
       "label": "Gegenstände",
       "emoji": "🧰",
       "words": [
-        "Zahnbürste", "Schlüssel", "Regenschirm", "Lupe", "Wecker", "Brille", "Rucksack", "Gießkanne",
-        "Schere", "Taschenlampe", "Kamera", "Kopfhörer", "Teekanne", "Stuhl", "Laterne", "Krone",
-        "Sanduhr", "Pinsel", "Trompete", "Fernbedienung", "Besen", "Kissen"
+        {
+          "word": "Zahnbürste",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#ec4899",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Schlüssel",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Regenschirm",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#3b82f6",
+            "#f59e0b",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Lupe",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#92400e",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Wecker",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Brille",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Rucksack",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#ef4444",
+            "#22c55e",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Gießkanne",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#3b82f6",
+            "#06b6d4",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Schere",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#3b82f6",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Taschenlampe",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#3b82f6",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Kamera",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Kopfhörer",
+          "colors": [
+            "#111827",
+            "#a855f7",
+            "#ec4899",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Teekanne",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#ef4444",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Stuhl",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Laterne",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#ef4444",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Krone",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#ef4444",
+            "#3b82f6",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Sanduhr",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Pinsel",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ef4444",
+            "#3b82f6",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Trompete",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Fernbedienung",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#22c55e",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Besen",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Kissen",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#a855f7",
+            "#06b6d4"
+          ]
+        }
       ]
     },
     "natur": {
       "label": "Natur & Wetter",
       "emoji": "🌈",
       "words": [
-        "Regenbogen", "Vulkan", "Schneemann", "Insel", "Wolke", "Sternschnuppe", "Lagerfeuer", "Wasserfall",
-        "Sonnenblume", "Tannenbaum", "Pilz", "Blitz", "Muschel", "Kaktus", "Berggipfel", "Regentropfen"
+        {
+          "word": "Regenbogen",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#22c55e",
+            "#3b82f6",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Vulkan",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ef4444",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Schneemann",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#f59e0b",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Insel",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#f59e0b",
+            "#22c55e",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Wolke",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#3b82f6",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Sternschnuppe",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#3b82f6",
+            "#a855f7",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Lagerfeuer",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Wasserfall",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#22c55e",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Sonnenblume",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#22c55e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Tannenbaum",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#84cc16",
+            "#92400e",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Pilz",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#92400e",
+            "#22c55e",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Blitz",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#3b82f6",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Muschel",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#f59e0b",
+            "#06b6d4",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Kaktus",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#84cc16",
+            "#ec4899",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Berggipfel",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#3b82f6",
+            "#06b6d4",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Regentropfen",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#a855f7"
+          ]
+        }
       ]
     },
     "orte": {
       "label": "Orte & Gebäude",
       "emoji": "🏰",
       "words": [
-        "Baumhaus", "Leuchtturm", "Ritterburg", "Spielplatz", "Zelt", "Iglu", "Brücke", "Windmühle",
-        "Achterbahn", "Schwimmbad", "Hochhaus", "Scheune", "Pyramide", "Gartenhaus"
+        {
+          "word": "Baumhaus",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#22c55e",
+            "#84cc16",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Leuchtturm",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#3b82f6",
+            "#06b6d4",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Ritterburg",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ef4444",
+            "#3b82f6",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Spielplatz",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Zelt",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#ef4444",
+            "#f59e0b",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Iglu",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#3b82f6",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Brücke",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#3b82f6",
+            "#06b6d4",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Windmühle",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ef4444",
+            "#22c55e",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Achterbahn",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#3b82f6",
+            "#f59e0b",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Schwimmbad",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#3b82f6",
+            "#f59e0b",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Hochhaus",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#f59e0b",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Scheune",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#92400e",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Pyramide",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#3b82f6",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Gartenhaus",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#22c55e",
+            "#ef4444",
+            "#f59e0b"
+          ]
+        }
       ]
     },
     "fahrzeuge": {
       "label": "Fahrzeuge",
       "emoji": "🚀",
       "words": [
-        "Rakete", "Traktor", "U-Boot", "Heißluftballon", "Fahrrad", "Segelboot", "Feuerwehrauto", "Hubschrauber",
-        "Skateboard", "Bagger", "Lokomotive", "Piratenschiff", "Roller", "Rennwagen"
+        {
+          "word": "Rakete",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Traktor",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#ef4444",
+            "#f59e0b",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "U-Boot",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#3b82f6",
+            "#06b6d4",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Heißluftballon",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6",
+            "#a855f7",
+            "#ec4899"
+          ]
+        },
+        {
+          "word": "Fahrrad",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#ef4444",
+            "#22c55e",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Segelboot",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#ef4444",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Feuerwehrauto",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Hubschrauber",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#ef4444",
+            "#f59e0b",
+            "#22c55e"
+          ]
+        },
+        {
+          "word": "Skateboard",
+          "colors": [
+            "#111827",
+            "#a855f7",
+            "#ec4899",
+            "#06b6d4",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Bagger",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Lokomotive",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Piratenschiff",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ef4444",
+            "#3b82f6",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Roller",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#a855f7",
+            "#06b6d4",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Rennwagen",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6",
+            "#22c55e"
+          ]
+        }
       ]
     },
     "fantasie": {
       "label": "Märchen & Fantasie",
       "emoji": "🐉",
       "words": [
-        "Drache", "Roboter", "Zauberhut", "Fee", "Einhorn", "Schatztruhe", "Gespenst", "Zauberstab",
-        "Meerjungfrau", "Ritterhelm", "Alien", "Riese", "Hexe", "Fliegender Teppich"
+        {
+          "word": "Drache",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#ef4444",
+            "#f59e0b",
+            "#84cc16"
+          ]
+        },
+        {
+          "word": "Roboter",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#ef4444",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Zauberhut",
+          "colors": [
+            "#111827",
+            "#a855f7",
+            "#f59e0b",
+            "#3b82f6",
+            "#ec4899"
+          ]
+        },
+        {
+          "word": "Fee",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#a855f7",
+            "#f59e0b",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Einhorn",
+          "colors": [
+            "#111827",
+            "#ec4899",
+            "#a855f7",
+            "#06b6d4",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Schatztruhe",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#f59e0b",
+            "#ef4444",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Gespenst",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#3b82f6",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Zauberstab",
+          "colors": [
+            "#111827",
+            "#a855f7",
+            "#f59e0b",
+            "#ec4899",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Meerjungfrau",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#22c55e",
+            "#ec4899",
+            "#a855f7"
+          ]
+        },
+        {
+          "word": "Ritterhelm",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#ef4444",
+            "#f59e0b",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Alien",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#84cc16",
+            "#a855f7",
+            "#06b6d4"
+          ]
+        },
+        {
+          "word": "Riese",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#22c55e",
+            "#3b82f6",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Hexe",
+          "colors": [
+            "#111827",
+            "#a855f7",
+            "#22c55e",
+            "#f59e0b",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Fliegender Teppich",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#a855f7",
+            "#f59e0b",
+            "#3b82f6"
+          ]
+        }
       ]
     },
     "sport": {
       "label": "Berufe & Sport",
       "emoji": "⚽",
       "words": [
-        "Fußballtor", "Pokal", "Boxhandschuh", "Basketballkorb", "Kochmütze", "Tennisschläger", "Feuerwehrhelm", "Tauchermaske",
-        "Skier", "Tischtennisschläger", "Dartscheibe", "Torwart", "Astronaut", "Pirat"
+        {
+          "word": "Fußballtor",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#84cc16",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Pokal",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#92400e",
+            "#ef4444",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Boxhandschuh",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Basketballkorb",
+          "colors": [
+            "#111827",
+            "#f59e0b",
+            "#ef4444",
+            "#92400e",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Kochmütze",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#3b82f6",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Tennisschläger",
+          "colors": [
+            "#111827",
+            "#84cc16",
+            "#f59e0b",
+            "#ef4444",
+            "#3b82f6"
+          ]
+        },
+        {
+          "word": "Feuerwehrhelm",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#f59e0b",
+            "#92400e"
+          ]
+        },
+        {
+          "word": "Tauchermaske",
+          "colors": [
+            "#111827",
+            "#06b6d4",
+            "#3b82f6",
+            "#f59e0b",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Skier",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#ef4444",
+            "#06b6d4",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Tischtennisschläger",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#92400e",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Dartscheibe",
+          "colors": [
+            "#111827",
+            "#ef4444",
+            "#22c55e",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Torwart",
+          "colors": [
+            "#111827",
+            "#22c55e",
+            "#f59e0b",
+            "#3b82f6",
+            "#ef4444"
+          ]
+        },
+        {
+          "word": "Astronaut",
+          "colors": [
+            "#111827",
+            "#3b82f6",
+            "#06b6d4",
+            "#ef4444",
+            "#f59e0b"
+          ]
+        },
+        {
+          "word": "Pirat",
+          "colors": [
+            "#111827",
+            "#92400e",
+            "#ef4444",
+            "#f59e0b",
+            "#3b82f6"
+          ]
+        }
       ]
     }
   }
