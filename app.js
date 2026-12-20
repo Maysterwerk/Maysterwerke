@@ -2,8 +2,8 @@
   'use strict';
 
   const FULL_PALETTE = [
-    '#111827', '#ef4444', '#3b82f6', '#22c55e', '#f59e0b',
-    '#a855f7', '#ec4899', '#06b6d4', '#84cc16', '#92400e'
+    '#111827', '#ef4444', '#3b82f6', '#1d4ed8', '#22c55e', '#f59e0b',
+    '#facc15', '#a855f7', '#ec4899', '#06b6d4', '#84cc16', '#92400e'
   ];
   const BRUSH_SIZES = [4, 10, 20];
   const ROUND_OPTIONS = [3, 5, 7, 10];
@@ -754,10 +754,10 @@
       data[idx + 3] = fa;
     }
 
-    // 2. Saubere Dilatation um 2px: Anti-Aliasing-Ränder (helle/graue Mischpixel)
-    // vollständig mit der Füllfarbe überdecken, ohne echte Konturen in anderer Farbe zu zerstören
+    // 2. Saubere Kantenbereinigung (3px Dilatation auf Rand-Mischpixel):
+    // Entfernt gestrichelte Anti-Aliasing-Linien an der Grenze zwischen Füllung und Kontur.
     let frontier = filledPixels;
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 3; pass++) {
       const nextFrontier = [];
       for (let i = 0; i < frontier.length; i++) {
         const p = frontier[i];
@@ -771,15 +771,20 @@
         ];
         for (let n = 0; n < 4; n++) {
           const np = neighbors[n];
-          if (np >= 0 && !visited[np]) {
-            visited[np] = 2;
+          if (np >= 0 && visited[np] !== 1) {
             const nIdx = np * 4;
-            const dr = data[nIdx] - tr;
-            const dg = data[nIdx + 1] - tg;
-            const db = data[nIdx + 2] - tb;
-            const distFromBg = Math.hypot(dr, dg, db);
-            // Alles, was noch eine Spur der Hintergrundfarbe hat (Anti-Aliasing-Saum), komplett füllen
-            if (pass === 0 || distFromBg < 220) {
+            const r = data[nIdx], g = data[nIdx + 1], b = data[nIdx + 2];
+            const isNearWhite = r > 200 && g > 200 && b > 200;
+            const distFromTarget = Math.hypot(r - tr, g - tg, b - tb);
+            const distFromFill = Math.hypot(r - fr, g - fg, b - fb);
+            // Pass 0 & 1: Anti-Aliasing-Ränder & helle/ausgefranste Übergänge füllen
+            // Pass 2: Nur noch extrem helle/weiße Resthaare schließen
+            const shouldFill =
+              (pass === 0 && (distFromTarget < 160 || isNearWhite || distFromFill < 120)) ||
+              (pass === 1 && (distFromTarget < 110 || isNearWhite)) ||
+              (pass === 2 && isNearWhite);
+            if (shouldFill && visited[np] !== 2) {
+              visited[np] = 2;
               data[nIdx] = fr;
               data[nIdx + 1] = fg;
               data[nIdx + 2] = fb;
