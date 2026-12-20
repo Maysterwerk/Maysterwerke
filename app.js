@@ -712,6 +712,7 @@
     }
 
     const visited = new Uint8Array(w * h);
+    const fillMask = new Uint8Array(w * h);
     const stack = [sy * w + sx];
     const filledPixels = [];
     let touchedBorder = false;
@@ -732,6 +733,7 @@
         break;
       }
 
+      fillMask[p] = 1;
       filledPixels.push(p);
       stack.push(p - 1);
       stack.push(p + 1);
@@ -754,8 +756,9 @@
       data[idx + 3] = fa;
     }
 
-    // 2. Kompromisslose 2px-Überfüllung (8-Nachbarschaft):
-    // Überdeckt garantiert jeden einzelnen Anti-Aliasing-Pixel zwischen Fläche und Kontur.
+    // 2. Echte morphologische Dilatation (2px in 8-Nachbarschaft) auf Basis von fillMask:
+    // Ignoriert `visited` vollständig, sodass auch vom BFS abgelehnte Anti-Aliasing-Randpixel
+    // lückenlos mit der Füllfarbe überdeckt werden.
     let frontier = filledPixels;
     for (let pass = 0; pass < 2; pass++) {
       const nextFrontier = [];
@@ -771,8 +774,8 @@
             const nx = x + dx;
             if (nx < 0 || nx >= w) continue;
             const np = ny * w + nx;
-            if (visited[np] === 0) {
-              visited[np] = 2;
+            if (fillMask[np] === 0) {
+              fillMask[np] = 1;
               const nIdx = np * 4;
               data[nIdx] = fr;
               data[nIdx + 1] = fg;
