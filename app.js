@@ -281,11 +281,122 @@
     };
   }
 
+
+  let toastTimer = null;
+  function showCanvasToast(msg) {
+    const el = $('canvasToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function hexToRgba(hex) {
+    const clean = hex.replace('#', '');
+    const n = parseInt(clean, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+  }
+
+  function colorsMatch(data, idx, tr, tg, tb, ta, tol) {
+    return (
+      Math.abs(data[idx] - tr) <= tol &&
+      Math.abs(data[idx + 1] - tg) <= tol &&
+      Math.abs(data[idx + 2] - tb) <= tol &&
+      Math.abs(data[idx + 3] - ta) <= tol
+    );
+  }
+
+  // Returns true if filled, false if area was open (touched canvas border) or unchanged
+  function floodFill(startX, startY, fillHex) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const sx = Math.max(0, Math.min(w - 1, Math.round(startX)));
+    const sy = Math.max(0, Math.min(h - 1, Math.round(startY)));
+
+    const img = ctx.getImageData(0, 0, w, h);
+    const data = img.data;
+    const startIdx = (sy * w + sx) * 4;
+    const tr = data[startIdx];
+    const tg = data[startIdx + 1];
+    const tb = data[startIdx + 2];
+    const ta = data[startIdx + 3];
+
+    const [fr, fg, fb, fa] = hexToRgba(fillHex);
+    const tol = 32;
+
+    if (colorsMatch(data, startIdx, fr, fg, fb, fa, 12)) {
+      return true; // already same color
+    }
+
+    const visited = new Uint8Array(w * h);
+    const stack = [sy * w + sx];
+    const toFill = [];
+    let touchedBorder = false;
+
+    while (stack.length > 0) {
+      const p = stack.pop();
+      if (visited[p]) continue;
+      visited[p] = 1;
+
+      const x = p % w;
+      const y = (p - x) / w;
+      const idx = p * 4;
+
+      if (!colorsMatch(data, idx, tr, tg, tb, ta, tol)) continue;
+
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+        touchedBorder = true;
+        break;
+      }
+
+      toFill.push(idx);
+      stack.push(p - 1);
+      stack.push(p + 1);
+      stack.push(p - w);
+      stack.push(p + w);
+    }
+
+    if (touchedBorder) {
+      showCanvasToast('Linie nicht geschlossen – Fläche kann nicht gefüllt werden');
+      return false;
+    }
+
+    for (let i = 0; i < toFill.length; i++) {
+      const idx = toFill[i];
+      data[idx] = fr;
+      data[idx + 1] = fg;
+      data[idx + 2] = fb;
+      data[idx + 3] = fa;
+    }
+    ctx.putImageData(img, 0, 0);
+    if (!state.eraser) state.hasInk = true;
+    saveSnapshot();
+    return true;
+  }
+
+  let lastTapTime = 0;
+  let lastTapPt = null;
+
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     state.drawing = true;
     const pt = getPos(e);
+    const now = Date.now();
+    if (lastTapPt && now - lastTapTime < 300) {
+      const dist = Math.hypot(pt.x - lastTapPt.x, pt.y - lastTapPt.y);
+      if (dist < 28) {
+        lastTapTime = 0;
+        lastTapPt = null;
+        state.drawing = false;
+        const fillCol = state.eraser ? '#ffffff' : state.color;
+        floodFill(pt.x, pt.y, fillCol);
+        return;
+      }
+    }
+    lastTapTime = now;
+    lastTapPt = pt;
     state.lastPt = pt;
     ctx.beginPath();
     ctx.arc(pt.x, pt.y, state.size / 2, 0, Math.PI * 2);
@@ -524,8 +635,24 @@
         <button class="btn btn-primary btn-sm btn-block">Stimme geben</button>
       `;
       card.querySelector('button').onclick = () => {
+        if (grid.dataset.locked === '1') return;
+        grid.dataset.locked = '1';
         state.votes[pid] = (state.votes[pid] || 0) + 1;
-        advanceVoter();
+
+        grid.querySelectorAll('.art-card').forEach((c) => {
+          c.querySelector('button').disabled = true;
+          if (c !== card) c.classList.add('dimmed');
+        });
+        card.classList.add('voted');
+        const pop = document.createElement('div');
+        pop.className = 'vote-pop';
+        pop.textContent = '👍';
+        card.appendChild(pop);
+
+        setTimeout(() => {
+          grid.dataset.locked = '0';
+          advanceVoter();
+        }, 700);
       };
       grid.appendChild(card);
     });

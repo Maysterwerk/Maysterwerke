@@ -409,3 +409,64 @@ canvas#drawCanvas {
 }
 
 .hidden { display: none !important; }
+
+
+/* Toast message (e.g. open contour on flood fill) */
+.canvas-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(15, 23, 42, 0.92);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.35);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  z-index: 10;
+}
+
+.canvas-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Vote confirmation overlay animation */
+.art-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+}
+
+.art-card.voted {
+  border-color: var(--success);
+  transform: scale(1.03);
+}
+
+.art-card.dimmed {
+  opacity: 0.4;
+}
+
+.vote-pop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 185, 129, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.4rem;
+  animation: votePop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes votePop {
+  0% { opacity: 0; transform: scale(0.35) rotate(-14deg); }
+  55% { opacity: 1; transform: scale(1.18) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
