@@ -299,9 +299,17 @@ canvas#drawCanvas {
 
 .color-palette {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 6px 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.color-palette .color-swatch {
+  flex-shrink: 0;
 }
 
 .color-swatch {

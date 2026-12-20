@@ -754,37 +754,26 @@
       data[idx + 3] = fa;
     }
 
-    // 2. Saubere Kantenbereinigung (3px Dilatation auf Rand-Mischpixel):
-    // Entfernt gestrichelte Anti-Aliasing-Linien an der Grenze zwischen Füllung und Kontur.
+    // 2. Kompromisslose 2px-Überfüllung (8-Nachbarschaft):
+    // Überdeckt garantiert jeden einzelnen Anti-Aliasing-Pixel zwischen Fläche und Kontur.
     let frontier = filledPixels;
-    for (let pass = 0; pass < 3; pass++) {
+    for (let pass = 0; pass < 2; pass++) {
       const nextFrontier = [];
       for (let i = 0; i < frontier.length; i++) {
         const p = frontier[i];
         const x = p % w;
         const y = (p - x) / w;
-        const neighbors = [
-          x > 0 ? p - 1 : -1,
-          x < w - 1 ? p + 1 : -1,
-          y > 0 ? p - w : -1,
-          y < h - 1 ? p + w : -1
-        ];
-        for (let n = 0; n < 4; n++) {
-          const np = neighbors[n];
-          if (np >= 0 && visited[np] !== 1) {
-            const nIdx = np * 4;
-            const r = data[nIdx], g = data[nIdx + 1], b = data[nIdx + 2];
-            const isNearWhite = r > 200 && g > 200 && b > 200;
-            const distFromTarget = Math.hypot(r - tr, g - tg, b - tb);
-            const distFromFill = Math.hypot(r - fr, g - fg, b - fb);
-            // Pass 0 & 1: Anti-Aliasing-Ränder & helle/ausgefranste Übergänge füllen
-            // Pass 2: Nur noch extrem helle/weiße Resthaare schließen
-            const shouldFill =
-              (pass === 0 && (distFromTarget < 160 || isNearWhite || distFromFill < 120)) ||
-              (pass === 1 && (distFromTarget < 110 || isNearWhite)) ||
-              (pass === 2 && isNearWhite);
-            if (shouldFill && visited[np] !== 2) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = y + dy;
+          if (ny < 0 || ny >= h) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx;
+            if (nx < 0 || nx >= w) continue;
+            const np = ny * w + nx;
+            if (visited[np] === 0) {
               visited[np] = 2;
+              const nIdx = np * 4;
               data[nIdx] = fr;
               data[nIdx + 1] = fg;
               data[nIdx + 2] = fb;
