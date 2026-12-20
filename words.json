@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "categories": {
+    "tiere": {
+      "label": "Tiere",
+      "emoji": "🐾",
+      "words": [
+        "Katze", "Dackel", "Pinguin", "Oktopus", "Elefant", "Giraffe", "Frosch", "Schildkröte",
+        "Igel", "Schmetterling", "Delfin", "Eule", "Biber", "Flamingo", "Känguru", "Panda",
+        "Schnecke", "Marienkäfer", "Hase", "Löwe", "Fuchs", "Qualle", "Pferd", "Papagei"
+      ]
+    },
+    "essen": {
+      "label": "Essen",
+      "emoji": "🍕",
+      "words": [
+        "Pizza", "Eisbecher", "Brezel", "Wassermelone", "Burger", "Pfannkuchen", "Cupcake", "Spaghetti",
+        "Apfel", "Banane", "Donut", "Popcorn", "Käsebrot", "Pommes", "Erdbeere", "Brokkoli",
+        "Schokoladentafel", "Geburtstagstorte", "Spiegelei", "Croissant", "Lutscher", "Karotte"
+      ]
+    },
+    "gegenstaende": {
+      "label": "Gegenstände",
+      "emoji": "🧰",
+      "words": [
+        "Zahnbürste", "Schlüssel", "Regenschirm", "Lupe", "Wecker", "Brille", "Rucksack", "Gießkanne",
+        "Schere", "Taschenlampe", "Kamera", "Kopfhörer", "Teekanne", "Stuhl", "Laterne", "Krone",
+        "Sanduhr", "Pinsel", "Trompete", "Fernbedienung", "Besen", "Kissen"
+      ]
+    },
+    "natur": {
+      "label": "Natur & Wetter",
+      "emoji": "🌈",
+      "words": [
+        "Regenbogen", "Vulkan", "Schneemann", "Insel", "Wolke", "Sternschnuppe", "Lagerfeuer", "Wasserfall",
+        "Sonnenblume", "Tannenbaum", "Pilz", "Blitz", "Muschel", "Kaktus", "Berggipfel", "Regentropfen"
+      ]
+    },
+    "orte": {
+      "label": "Orte & Gebäude",
+      "emoji": "🏰",
+      "words": [
+        "Baumhaus", "Leuchtturm", "Ritterburg", "Spielplatz", "Zelt", "Iglu", "Brücke", "Windmühle",
+        "Achterbahn", "Schwimmbad", "Hochhaus", "Scheune", "Pyramide", "Gartenhaus"
+      ]
+    },
+    "fahrzeuge": {
+      "label": "Fahrzeuge",
+      "emoji": "🚀",
+      "words": [
+        "Rakete", "Traktor", "U-Boot", "Heißluftballon", "Fahrrad", "Segelboot", "Feuerwehrauto", "Hubschrauber",
+        "Skateboard", "Bagger", "Lokomotive", "Piratenschiff", "Roller", "Rennwagen"
+      ]
+    },
+    "fantasie": {
+      "label": "Märchen & Fantasie",
+      "emoji": "🐉",
+      "words": [
+        "Drache", "Roboter", "Zauberhut", "Fee", "Einhorn", "Schatztruhe", "Gespenst", "Zauberstab",
+        "Meerjungfrau", "Ritterhelm", "Alien", "Riese", "Hexe", "Fliegender Teppich"
+      ]
+    },
+    "sport": {
+      "label": "Berufe & Sport",
+      "emoji": "⚽",
+      "words": [
+        "Fußballtor", "Pokal", "Boxhandschuh", "Basketballkorb", "Kochmütze", "Tennisschläger", "Feuerwehrhelm", "Tauchermaske",
+        "Skier", "Tischtennisschläger", "Dartscheibe", "Torwart", "Astronaut", "Pirat"
+      ]
+    }
+  }
+}

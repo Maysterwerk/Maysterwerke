@@ -1,0 +1,19 @@
+{
+  "name": "Maysterwerke – Das Mal-Battle",
+  "short_name": "Maysterwerke",
+  "description": "Schnelles Zeichen-Battle als Pass&Play, Online-Raum oder freies Malen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

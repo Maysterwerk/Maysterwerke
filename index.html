@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Maysterwerke – Das Mal-Battle</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/icon.svg" alt="Maysterwerke Logo" />
+        <span>Maysterwerke</span>
+      </div>
+      <div class="row">
+        <button id="btnInstall" class="btn btn-sm hidden">📲 Installieren</button>
+        <button id="btnHome" class="btn btn-sm hidden">🏠 Menü</button>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="card">
+        <h1>Das Mal-Battle</h1>
+        <p>Alle bekommen denselben Begriff. Schnell zeichnen, abstimmen, Punkte sammeln!</p>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card" id="modePassPlay">
+          <div class="mode-icon">🤝</div>
+          <div>
+            <h3>Pass &amp; Play</h3>
+            <p>Gemeinsam an einem Gerät mit Übergabe-Screen und +10s-Option.</p>
+          </div>
+        </button>
+
+        <button class="mode-card" id="modeOnline">
+          <div class="mode-icon">🌐</div>
+          <div>
+            <h3>Online-Raum</h3>
+            <p>Echtzeit-Mehrspieler über Supabase Realtime (einfach Keys eintragen).</p>
+          </div>
+        </button>
+
+        <button class="mode-card" id="modeFree">
+          <div class="mode-icon">🎨</div>
+          <div>
+            <h3>Freies Malen</h3>
+            <p>Ohne Timer &amp; ohne Voting – mit PNG-Export.</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- SETUP (Pass&Play) -->
+    <section id="screen-setup" class="screen">
+      <div class="card">
+        <h2>Spiel-Einstellungen</h2>
+        <label class="field-label">Rundenanzahl</label>
+        <div class="pill-group" id="roundsPills"></div>
+
+        <label class="field-label" style="margin-top:14px;">Zeit pro Runde</label>
+        <div class="pill-group" id="timePills"></div>
+
+        <label class="field-label" style="margin-top:14px;">Anzahl Farben pro Runde: <span id="colorCountLabel">6</span></label>
+        <input type="range" id="colorCountRange" min="3" max="10" value="6" style="width:100%;" />
+
+        <label class="field-label" style="margin-top:14px;">Kategorien (einzeln wählbar oder alle)</label>
+        <div class="pill-group" id="categoryPills"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h3>Spieler</h3>
+          <span class="hint">Toggle <strong>+10s</strong> für jüngere Spieler</span>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input type="text" id="newPlayerName" placeholder="Name eingeben..." style="flex:1;" maxlength="18" />
+          <button class="btn btn-primary" id="btnAddPlayer">+</button>
+        </div>
+        <div id="playerList"></div>
+      </div>
+
+      <button class="btn btn-accent btn-block" id="btnStartGame">Los geht's! 🎨</button>
+    </section>
+
+    <!-- ONLINE SETUP -->
+    <section id="screen-online" class="screen">
+      <div class="card">
+        <h2>Online-Raum (Supabase)</h2>
+        <p>Für Live-Räume über GitHub Pages kannst du hier deine Supabase-URL und den Anon-Key eintragen (werden nur lokal im Browser gespeichert). Das SQL-Schema findest du in der <code>README.md</code>.</p>
+        <label class="field-label" style="margin-top:12px;">Supabase URL</label>
+        <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co" />
+        <label class="field-label" style="margin-top:10px;">Supabase Anon Key</label>
+        <input type="text" id="sbKey" placeholder="eyJhbGciOi..." />
+        <label class="field-label" style="margin-top:10px;">Dein Name</label>
+        <input type="text" id="onlineName" placeholder="z. B. Thorsten" maxlength="18" />
+        <label class="field-label" style="margin-top:10px;">Raum-Code</label>
+        <input type="text" id="onlineRoom" placeholder="z. B. MAL1" maxlength="10" />
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-primary" id="btnOnlineJoin" style="flex:1;">Verbinden &amp; Beitreten</button>
+        </div>
+        <p id="onlineStatus" class="hint" style="margin-top:10px;"></p>
+      </div>
+    </section>
+
+    <!-- HANDOFF (Pass&Play) -->
+    <section id="screen-handoff" class="screen">
+      <div class="card center-box">
+        <span class="badge" id="handoffRound">Runde 1 / 5</span>
+        <h2 id="handoffPlayer">Spieler 1 ist dran!</h2>
+        <p id="handoffExtra" class="hidden" style="color:#fde047; font-weight:700;">⭐ +10 Sekunden Extra-Zeit aktiv</p>
+        <p>Gib das Gerät weiter. Erst antippen, wenn niemand sonst mitschaut.</p>
+        <button class="btn btn-primary btn-block" id="btnRevealWord">Begriff anzeigen &amp; starten</button>
+      </div>
+    </section>
+
+    <!-- DRAW -->
+    <section id="screen-draw" class="screen">
+      <div class="draw-hud">
+        <div>
+          <div class="hint" id="drawSub">Runde 1 / 5</div>
+          <div class="word-badge" id="drawWord">Katze</div>
+        </div>
+        <div class="timer-badge" id="drawTimer">30</div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="drawCanvas" width="600" height="600"></canvas>
+      </div>
+
+      <div class="toolbar">
+        <div class="color-palette" id="colorPalette"></div>
+        <div class="row-between">
+          <div class="row" id="sizePicker"></div>
+          <div class="row">
+            <button class="btn btn-sm" id="btnEraser" title="Radierer">🧽</button>
+            <button class="btn btn-sm" id="btnUndo" title="Rückgängig">↩️</button>
+            <button class="btn btn-sm" id="btnClear" title="Alles löschen">🗑️</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-success btn-block hidden" id="btnFinishDraw">Fertig! Abgeben</button>
+          <button class="btn btn-primary btn-block hidden" id="btnExportPng">PNG speichern / teilen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOTING HANDOFF / GALLERY -->
+    <section id="screen-vote-handoff" class="screen">
+      <div class="card center-box">
+        <span class="badge" id="voteRoundBadge">Abstimmung</span>
+        <h2 id="votePlayerTitle">Spieler 1 stimmt ab</h2>
+        <p>Wähle deinen Favoriten (für das eigene Bild darf nicht gestimmt werden).</p>
+        <button class="btn btn-primary btn-block" id="btnOpenGallery">Galerie öffnen</button>
+      </div>
+    </section>
+
+    <section id="screen-gallery" class="screen">
+      <div class="card row-between">
+        <div>
+          <h3 id="galleryTitle">Galerie-Voting</h3>
+          <p id="gallerySub">Begriff: ...</p>
+        </div>
+        <span class="badge" id="galleryVoterBadge">Voter</span>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- ROUND RESULT -->
+    <section id="screen-result" class="screen">
+      <div class="card center-box">
+        <span class="badge" id="resultBadge">Rundenergebnis</span>
+        <h2 id="resultTitle">Sieger!</h2>
+        <p id="resultDesc"></p>
+        <div id="resultWinners" class="gallery-grid" style="width:100%;"></div>
+      </div>
+      <div class="card">
+        <h3>Zwischenstand</h3>
+        <div id="scoreboard"></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="btnNextRound">Nächste Runde</button>
+    </section>
+
+    <!-- GAME OVER -->
+    <section id="screen-gameover" class="screen">
+      <div class="card center-box">
+        <div style="font-size:3rem;">🏆</div>
+        <h1 id="finalWinner">Gewinner!</h1>
+        <p>Alle Runden sind gespielt.</p>
+      </div>
+      <div class="card">
+        <h3>Endstand</h3>
+        <div id="finalScoreboard"></div>
+      </div>
+      <button class="btn btn-accent btn-block" id="btnPlayAgain">Nochmal spielen</button>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
