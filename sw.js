@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maysterwerke-v12';
+const CACHE_NAME = 'maysterwerke-v13';
 const ASSETS = [
   './',
   './index.html',

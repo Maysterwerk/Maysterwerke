@@ -2,7 +2,7 @@
   'use strict';
 
   const FULL_PALETTE = [
-    '#111827', '#ef4444', '#3b82f6', '#1d4ed8', '#22c55e', '#f59e0b',
+    '#111827', '#4b5563', '#d1d5db', '#ef4444', '#3b82f6', '#1d4ed8', '#22c55e', '#f59e0b',
     '#facc15', '#a855f7', '#ec4899', '#06b6d4', '#84cc16', '#92400e'
   ];
   const BRUSH_SIZES = [4, 10, 20];
@@ -33,7 +33,8 @@
     lastVotePayload: null,
     lastRoundStart: null,
     reconnectTimer: null,
-    isDuetRoom: false
+    isDuetRoom: false,
+    scoreMap: {} // playerId -> score (persistent across disconnects/reconnects)
   };
 
 
@@ -74,8 +75,7 @@
     timeLeft: 0,
     duet: {
       isOnline: false,
-      p1: 'Spieler 1',
-      p2: 'Spieler 2',
+      players: ['Spieler 1', 'Spieler 2'],
       step: 1,
       words: [],
       lastPalette: [],
@@ -329,6 +329,7 @@
   $('modeDuet').addEventListener('click', () => {
     state.mode = 'duet';
     renderDuetTimePills();
+    renderDuetPlayers();
     showScreen('duet-setup');
   });
 
@@ -386,6 +387,46 @@
   $('duetModeLocal').addEventListener('click', () => setDuetModeUI(false));
   $('duetModeOnline').addEventListener('click', () => setDuetModeUI(true));
 
+  function renderDuetPlayers() {
+    const wrap = $('duetPlayerList');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    state.duet.players.forEach((name, idx) => {
+      const div = document.createElement('div');
+      div.className = 'player-item';
+      div.innerHTML = `
+        <input class="player-name-input" type="text" maxlength="18" value="${escapeHtml(name)}" data-duet-name="${idx}" placeholder="Spieler ${idx + 1}" />
+        <span class="edit-icon" aria-hidden="true">✏️</span>
+        ${state.duet.players.length > 2 ? `<button class="btn btn-sm btn-danger" data-duet-del="${idx}">✕</button>` : ''}
+      `;
+      wrap.appendChild(div);
+    });
+    wrap.querySelectorAll('[data-duet-name]').forEach((input) => {
+      input.addEventListener('input', () => {
+        state.duet.players[Number(input.dataset.duetName)] = input.value;
+      });
+      input.addEventListener('blur', () => {
+        const i = Number(input.dataset.duetName);
+        state.duet.players[i] = input.value.trim() || `Spieler ${i + 1}`;
+        input.value = state.duet.players[i];
+      });
+    });
+    wrap.querySelectorAll('[data-duet-del]').forEach((btn) => {
+      btn.onclick = () => {
+        state.duet.players.splice(Number(btn.dataset.duetDel), 1);
+        renderDuetPlayers();
+      };
+    });
+  }
+
+  $('btnDuetAddPlayer').addEventListener('click', () => {
+    const name = $('duetNewPlayerName').value.trim();
+    if (!name) return;
+    state.duet.players.push(name);
+    $('duetNewPlayerName').value = '';
+    renderDuetPlayers();
+  });
+
   function startLocalDuetStep(baseImageUrl) {
     const entry = pickWord();
     state.duet.baseImageUrl = baseImageUrl || null;
@@ -400,8 +441,8 @@
     }
     state.currentWord = entry.word;
     state.currentPalette = state.duet.lastPalette;
-    const isP1 = state.duet.step % 2 === 1;
-    const pname = isP1 ? state.duet.p1 : state.duet.p2;
+    const pIdx = (state.duet.step - 1) % state.duet.players.length;
+    const pname = state.duet.players[pIdx];
     $('handoffRound').textContent = `Bild weiterzeichnen · Schritt ${state.duet.step}`;
     $('handoffPlayer').textContent = `${pname} ist dran!`;
     $('handoffExtra').classList.add('hidden');
@@ -411,12 +452,50 @@
   $('btnStartDuet').addEventListener('click', () => {
     state.mode = 'duet';
     state.duet.isOnline = false;
-    state.duet.p1 = $('duetP1Name').value.trim() || 'Spieler 1';
-    state.duet.p2 = $('duetP2Name').value.trim() || 'Spieler 2';
+    state.duet.players = state.duet.players.map((n, i) => (n || '').trim() || `Spieler ${i + 1}`);
+    if (state.duet.players.length < 2) {
+      alert('Bitte mindestens 2 Mitspieler angeben.');
+      return;
+    }
     startLocalDuetStep(null);
   });
 
-  // Online-Duett (2 Spieler) über Supabase Realtime
+  function renderDuetOnlineLobbyList() {
+    const wrap = $('duetOnlineLobbyList');
+    if (!wrap) return;
+    if (online.phase !== 'duet_lobby') {
+      wrap.innerHTML = '';
+      $('btnDuetOnlineStart').classList.add('hidden');
+      return;
+    }
+    wrap.innerHTML = online.players.map((p) =>
+      `<div class="player-item"><span class="player-name">${escapeHtml(p.name)} ${p.isHost ? '👑' : ''}</span></div>`
+    ).join('');
+    $('btnDuetOnlineStart').classList.toggle('hidden', !(online.isHost && online.players.length >= 2));
+  }
+
+  $('btnDuetOnlineStart').addEventListener('click', () => {
+    if (!online.channel || !online.isHost || online.players.length < 2) return;
+    online.phase = 'duet_playing';
+    const entry = pickWord();
+    const pal = buildRoundPalette(entry.colors);
+    online.channel.send({
+      type: 'broadcast',
+      event: 'duet_turn',
+      payload: {
+        step: 1,
+        activePlayerId: online.players[0].id,
+        activePlayerName: online.players[0].name,
+        word: entry.word,
+        words: [entry.word],
+        palette: pal,
+        duration: state.settings.duration,
+        baseImageUrl: null
+      }
+    });
+  });
+
+  // Online-Duett (2+ Spieler) über Supabase Realtime
   async function joinDuetOnlineRoom(roomCode, isHost) {
     if (!sb) {
       $('duetOnlineStatus').textContent = 'Supabase Client konnte nicht geladen werden (offline?).';
@@ -447,29 +526,8 @@
         if (entries && entries[0]) list.push(entries[0]);
       });
       online.players = list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-      if (online.players[0]) state.duet.p1 = online.players[0].name;
-      if (online.players[1]) state.duet.p2 = online.players[1].name;
-
-      // Im Wartebildschirm vor Start: sobald 2 Spieler da sind, startet Host Schritt 1
-      if (online.isHost && online.phase === 'duet_lobby' && online.players.length >= 2) {
-        online.phase = 'duet_playing';
-        const entry = pickWord();
-        const pal = buildRoundPalette(entry.colors);
-        channel.send({
-          type: 'broadcast',
-          event: 'duet_turn',
-          payload: {
-            step: 1,
-            activePlayerId: online.players[0].id,
-            activePlayerName: online.players[0].name,
-            word: entry.word,
-            words: [entry.word],
-            palette: pal,
-            duration: state.settings.duration,
-            baseImageUrl: null
-          }
-        });
-      }
+      state.duet.players = online.players.map((p) => p.name);
+      renderDuetOnlineLobbyList();
     });
 
     channel.on('broadcast', { event: 'duet_turn' }, ({ payload }) => {
@@ -491,7 +549,8 @@
         $('drawWord').textContent = state.currentWord;
         $('btnRerollWord').classList.remove('hidden');
         $('btnFinishDraw').classList.remove('hidden');
-        $('btnFinishDraw').textContent = payload.step % 2 === 1 ? 'Fertig! Weitergeben' : 'Fertig! Ergebnis zeigen';
+        const playerCount = Math.max(2, online.players.length || state.duet.players.length);
+        $('btnFinishDraw').textContent = (payload.step % playerCount === 0) ? 'Fertig! Ergebnis zeigen' : 'Fertig! Weitergeben';
         $('btnExportPng').classList.add('hidden');
         if (payload.baseImageUrl) {
           loadCanvasFromUrl(payload.baseImageUrl);
@@ -526,7 +585,7 @@
       state.duet.step = payload.step || state.duet.step;
       $('duetResultWords').textContent = state.duet.words.join(' + ');
       $('duetResultImg').src = payload.imageUrl;
-      $('duetResultPlayers').textContent = `Gemeinsam gemalt von ${state.duet.p1} & ${state.duet.p2}`;
+      $('duetResultPlayers').textContent = `Gemeinsam gemalt von ${state.duet.players.join(', ')}`;
       $('btnRerollWord').classList.add('hidden');
       showScreen('duet-result');
     });
@@ -543,8 +602,9 @@
         $('waitingBadge').textContent = `Duett-Raum: ${online.roomCode}`;
         $('waitingTitle').textContent = isHost ? 'Warte auf deinen Mitspieler...' : 'Verbunden!';
         $('waitingDesc').textContent = isHost
-          ? `Teile den Code ${online.roomCode}. Sobald der 2. Spieler beitritt, geht es sofort los!`
-          : 'Gleich startet das gemeinsame Bild!';
+          ? `Teile den Code ${online.roomCode}. Sobald alle beigetreten sind (mind. 2), starte das Spiel!`
+          : 'Warte darauf, dass der Host startet...';
+        renderDuetOnlineLobbyList();
         showScreen('waiting');
       }
     });
@@ -806,10 +866,14 @@
         let maxV = -1;
         Object.values(counts).forEach((v) => { if (v > maxV) maxV = v; });
         const leaders = Object.keys(counts).filter((id) => counts[id] === maxV);
+        // Update host scoreMap before broadcasting
+        leaders.forEach((id) => {
+          online.scoreMap[id] = (online.scoreMap[id] || 0) + 1;
+        });
         online.channel.send({
           type: 'broadcast',
           event: 'round_result',
-          payload: { leaders, counts, isRunoff: false }
+          payload: { leaders, counts, isRunoff: false, scoreMap: online.scoreMap }
         });
       }
     }
@@ -820,15 +884,18 @@
       Object.values(pState).forEach((entries) => {
         if (entries && entries[0]) list.push(entries[0]);
       });
-      // Keep stable order & scores
-      const scoreMap = {};
-      state.players.forEach((pl) => { scoreMap[pl.id] = pl.score; });
+      // Keep stable order & restore persistent scores on reconnect
+      state.players.forEach((pl) => {
+        if (typeof pl.score === 'number') {
+          online.scoreMap[pl.id] = Math.max(online.scoreMap[pl.id] || 0, pl.score);
+        }
+      });
       online.players = list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
       state.players = online.players.map((p) => ({
         id: p.id,
         name: p.name,
         extraTime: !!online.extraTimeMap[p.id],
-        score: scoreMap[p.id] || 0
+        score: online.scoreMap[p.id] || 0
       }));
       renderOnlinePlayerList();
       if (online.isHost) {
@@ -844,6 +911,13 @@
       if (Array.isArray(payload.categories)) state.settings.categories = payload.categories;
       if (payload.extraTimeMap && typeof payload.extraTimeMap === 'object') {
         online.extraTimeMap = payload.extraTimeMap;
+      }
+      if (payload.scoreMap && typeof payload.scoreMap === 'object') {
+        Object.entries(payload.scoreMap).forEach(([id, sc]) => {
+          online.scoreMap[id] = Math.max(online.scoreMap[id] || 0, Number(sc) || 0);
+          const p = state.players.find((pl) => pl.id === id);
+          if (p) p.score = online.scoreMap[id];
+        });
       }
       renderOnlineLobbySettings();
       renderOnlinePlayerList();
@@ -1001,9 +1075,17 @@
     channel.on('broadcast', { event: 'round_result' }, ({ payload }) => {
       online.phase = 'result';
       payload.leaders.forEach((id) => {
+        online.scoreMap[id] = (online.scoreMap[id] || 0) + 1;
         const p = state.players.find((pl) => pl.id === id);
-        if (p) p.score += 1;
+        if (p) p.score = online.scoreMap[id];
       });
+      if (payload.scoreMap && typeof payload.scoreMap === 'object') {
+        Object.entries(payload.scoreMap).forEach(([id, sc]) => {
+          online.scoreMap[id] = Math.max(online.scoreMap[id] || 0, Number(sc) || 0);
+          const p = state.players.find((pl) => pl.id === id);
+          if (p) p.score = online.scoreMap[id];
+        });
+      }
       state.votes = payload.counts;
       const winnerNames = payload.leaders.map((id) => state.players.find((p) => p.id === id)?.name || id).join(' & ');
       $('resultBadge').textContent = payload.isRunoff ? '⚡ Ergebnis der Stichwahl' : `Runde ${state.round} / ${state.settings.rounds}`;
@@ -1079,6 +1161,7 @@
         duration: state.settings.duration,
         categories: state.settings.categories,
         extraTimeMap: online.extraTimeMap,
+        scoreMap: online.scoreMap,
         activePlayerIds,
         word: entry.word,
         palette
@@ -1087,6 +1170,7 @@
   }
 
   $('btnOnlineStart').addEventListener('click', () => {
+    online.scoreMap = {};
     state.players.forEach((p) => { p.score = 0; });
     state.usedWords.clear();
     sendOnlineRoundStart(1);
@@ -1442,15 +1526,17 @@
 
   $('btnRevealWord').onclick = () => {
     if (state.mode === 'duet') {
-      const isOdd = state.duet.step % 2 === 1;
-      const pname = isOdd ? state.duet.p1 : state.duet.p2;
+      const pCount = Math.max(2, state.duet.players.length);
+      const pIdx = (state.duet.step - 1) % pCount;
+      const pname = state.duet.players[pIdx] || `Spieler ${pIdx + 1}`;
+      const isLastInRound = (state.duet.step % pCount === 0);
       state.color = state.currentPalette[0];
       state.eraser = false;
       $('drawSub').textContent = `Bild weiterzeichnen · Schritt ${state.duet.step} · ${pname}`;
       $('drawWord').textContent = state.currentWord;
       $('btnRerollWord').classList.remove('hidden');
       $('btnFinishDraw').classList.remove('hidden');
-      $('btnFinishDraw').textContent = isOdd ? 'Fertig! Weitergeben' : 'Fertig! Ergebnis zeigen';
+      $('btnFinishDraw').textContent = isLastInRound ? 'Fertig! Ergebnis zeigen' : 'Fertig! Weitergeben';
       $('btnExportPng').classList.add('hidden');
       if (state.duet.baseImageUrl) {
         loadCanvasFromUrl(state.duet.baseImageUrl);
@@ -1509,9 +1595,12 @@
     stopTimer();
     if (state.mode === 'duet') {
       const currentImgUrl = canvas.toDataURL('image/png');
-      const isOdd = state.duet.step % 2 === 1;
+      const pCount = state.duet.isOnline
+        ? Math.max(2, online.players.length)
+        : Math.max(2, state.duet.players.length);
+      const isLastInRound = (state.duet.step % pCount === 0);
       if (state.duet.isOnline && online.channel) {
-        if (isOdd) {
+        if (!isLastInRound) {
           const nextStep = state.duet.step + 1;
           const entry = pickWord();
           const nextWords = [...state.duet.words, entry.word];
@@ -1545,13 +1634,13 @@
         }
         return;
       }
-      if (isOdd) {
+      if (!isLastInRound) {
         startLocalDuetStep(currentImgUrl);
       } else {
         state.duet.baseImageUrl = currentImgUrl;
         $('duetResultWords').textContent = state.duet.words.join(' + ');
         $('duetResultImg').src = currentImgUrl;
-        $('duetResultPlayers').textContent = `Gemeinsam gemalt von ${state.duet.p1} & ${state.duet.p2}`;
+        $('duetResultPlayers').textContent = `Gemeinsam gemalt von ${state.duet.players.join(', ')}`;
         $('btnRerollWord').classList.add('hidden');
         showScreen('duet-result');
       }

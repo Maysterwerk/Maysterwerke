@@ -51,8 +51,8 @@
         <button class="mode-card" id="modeDuet">
           <div class="mode-icon">🧑‍🤝‍🧑</div>
           <div>
-            <h3>Bild weiterzeichnen (2 Spieler)</h3>
-            <p>Kooperativ ohne Punkte: Spieler 1 malt, Spieler 2 malt einen zweiten Begriff dazu!</p>
+            <h3>Bild weiterzeichnen (2+ Spieler)</h3>
+            <p>Kooperativ ohne Punkte: Reihum malt jeder einen neuen Begriff ins selbe Bild!</p>
           </div>
         </button>
 
@@ -77,7 +77,7 @@
         <div class="pill-group" id="timePills"></div>
 
         <label class="field-label" style="margin-top:14px;">Anzahl Farben pro Runde: <span id="colorCountLabel">6</span></label>
-        <input type="range" id="colorCountRange" min="3" max="12" value="6" style="width:100%;" />
+        <input type="range" id="colorCountRange" min="3" max="14" value="6" style="width:100%;" />
 
         <label class="field-label" style="margin-top:14px;">Kategorien (einzeln wählbar oder alle)</label>
         <div class="pill-group" id="categoryPills"></div>
@@ -141,7 +141,7 @@
         <div class="pill-group" id="onlineTimePills"></div>
 
         <label class="field-label" style="margin-top:12px;">Farben pro Runde: <span id="onlineColorCountLabel">6</span></label>
-        <input type="range" id="onlineColorCountRange" min="3" max="12" value="6" style="width:100%;" />
+        <input type="range" id="onlineColorCountRange" min="3" max="14" value="6" style="width:100%;" />
 
         <label class="field-label" style="margin-top:12px;">Kategorien (einzeln wählbar oder alle)</label>
         <div class="pill-group" id="onlineCategoryPills"></div>
@@ -162,6 +162,8 @@
         <span class="badge" id="waitingBadge">Bitte warten</span>
         <h2 id="waitingTitle">Bild abgegeben!</h2>
         <p id="waitingDesc">Warte auf die anderen Spieler...</p>
+        <div id="duetOnlineLobbyList" style="width:100%; margin-top:12px;"></div>
+        <button class="btn btn-accent btn-block hidden" id="btnDuetOnlineStart" style="margin-top:12px;">Gemeinsam starten! 🎨</button>
       </div>
     </section>
 
@@ -173,15 +175,18 @@
 
         <div class="pill-group" style="margin-top:12px;">
           <button class="pill active" id="duetModeLocal">🤝 An einem Gerät</button>
-          <button class="pill" id="duetModeOnline">🌐 Online (2 Geräte)</button>
+          <button class="pill" id="duetModeOnline">🌐 Online (2+ Geräte)</button>
         </div>
 
         <div id="duetLocalFields">
-          <label class="field-label" style="margin-top:14px;">Spieler 1</label>
-          <input type="text" id="duetP1Name" value="Spieler 1" maxlength="18" />
-
-          <label class="field-label" style="margin-top:10px;">Spieler 2</label>
-          <input type="text" id="duetP2Name" value="Spieler 2" maxlength="18" />
+          <div class="row-between" style="margin-top:14px;">
+            <label class="field-label" style="margin:0;">Mitspieler (ab 2)</label>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <input type="text" id="duetNewPlayerName" placeholder="Weiteren Spieler hinzufügen..." style="flex:1;" maxlength="18" />
+            <button class="btn btn-primary" id="btnDuetAddPlayer">+</button>
+          </div>
+          <div id="duetPlayerList" style="margin-top:8px;"></div>
         </div>
 
         <div id="duetOnlineFields" class="hidden">
@@ -206,7 +211,7 @@
         <div class="pill-group" id="duetTimePills"></div>
 
         <label class="field-label" style="margin-top:14px;">Farben pro Schritt: <span id="duetColorCountLabel">6</span></label>
-        <input type="range" id="duetColorCountRange" min="3" max="12" value="6" style="width:100%;" />
+        <input type="range" id="duetColorCountRange" min="3" max="14" value="6" style="width:100%;" />
       </div>
       <button class="btn btn-accent btn-block" id="btnStartDuet">Duett starten! 🎨</button>
     </section>
@@ -221,7 +226,7 @@
         </div>
         <p id="duetResultPlayers" class="hint"></p>
       </div>
-      <button class="btn btn-success btn-block" id="btnDuetContinue" style="margin-bottom:8px;">✏️ Noch eine Runde am selben Bild</button>
+      <button class="btn btn-success btn-block" id="btnDuetContinue" style="margin-bottom:8px;">✏️ Weiter am selben Bild zeichnen</button>
       <div class="row">
         <button class="btn btn-primary" id="btnDuetExport" style="flex:1;">PNG speichern / teilen</button>
         <button class="btn btn-accent" id="btnDuetAgain" style="flex:1;">Neues Bild starten</button>
