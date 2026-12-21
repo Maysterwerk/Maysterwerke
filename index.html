@@ -107,9 +107,7 @@
         <label class="field-label" style="margin-top:12px;">Dein Name</label>
         <input type="text" id="onlineName" placeholder="z. B. Thorsten" maxlength="18" />
 
-        <div class="row" style="margin-top:10px; align-items:center;">
-          <button class="toggle-chip" id="onlineExtraToggle">+10s Extra-Zeit für mich</button>
-        </div>
+
 
         <div class="row" style="margin-top:14px;">
           <button class="btn btn-accent" id="btnOnlineCreate" style="flex:1;">Neuen Raum erstellen</button>
@@ -144,6 +142,9 @@
 
         <label class="field-label" style="margin-top:12px;">Farben pro Runde: <span id="onlineColorCountLabel">6</span></label>
         <input type="range" id="onlineColorCountRange" min="3" max="12" value="6" style="width:100%;" />
+
+        <label class="field-label" style="margin-top:12px;">Kategorien (einzeln wählbar oder alle)</label>
+        <div class="pill-group" id="onlineCategoryPills"></div>
       </div>
 
       <div class="card">

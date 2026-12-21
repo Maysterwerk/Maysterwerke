@@ -26,7 +26,13 @@
     players: [],
     submissions: {}, // playerId -> { dataUrl, hasInk }
     votes: {},       // voterId -> targetPlayerId
-    expectedVoters: []
+    expectedVoters: [],
+    extraTimeMap: {}, // playerId -> boolean (set by host)
+    activePlayerIds: [], // snapshot of players in current round/phase
+    phase: 'lobby', // 'lobby' | 'drawing' | 'waiting_draw' | 'voting' | 'waiting_vote' | 'result'
+    lastVotePayload: null,
+    lastRoundStart: null,
+    reconnectTimer: null
   };
 
 
@@ -191,9 +197,8 @@
     });
   }
 
-  function renderCategoryPills() {
-    if (!state.wordsData) return;
-    const wrap = $('categoryPills');
+  function renderCategoryPillsInto(wrap) {
+    if (!wrap || !state.wordsData) return;
     wrap.innerHTML = '';
     const allBtn = document.createElement('button');
     allBtn.className = `pill ${state.settings.categories.includes('ALL') ? 'active' : ''}`;
@@ -216,9 +221,28 @@
           state.settings.categories.push(key);
         }
         renderCategoryPills();
+        if (online.channel && online.isHost) {
+          online.channel.send({
+            type: 'broadcast',
+            event: 'lobby_sync',
+            payload: {
+              rounds: state.settings.rounds,
+              duration: state.settings.duration,
+              colorCount: state.settings.colorCount,
+              categories: state.settings.categories,
+              extraTimeMap: online.extraTimeMap
+            }
+          });
+        }
       };
       wrap.appendChild(b);
     });
+  }
+
+  function renderCategoryPills() {
+    if (!state.wordsData) return;
+    renderCategoryPillsInto($('categoryPills'));
+    renderCategoryPillsInto($('onlineCategoryPills'));
   }
 
   function renderPlayers() {
@@ -402,16 +426,27 @@
   });
 
   // Online-Raum mit fester Supabase Realtime Verbindung
-  $('onlineExtraToggle').onclick = () => {
-    online.meExtra = !online.meExtra;
-    $('onlineExtraToggle').classList.toggle('active', online.meExtra);
-  };
 
   function generateRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
     for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
     return code;
+  }
+
+  function broadcastLobbySync() {
+    if (!online.channel || !online.isHost) return;
+    online.channel.send({
+      type: 'broadcast',
+      event: 'lobby_sync',
+      payload: {
+        rounds: state.settings.rounds,
+        duration: state.settings.duration,
+        colorCount: state.settings.colorCount,
+        categories: state.settings.categories,
+        extraTimeMap: online.extraTimeMap
+      }
+    });
   }
 
   function renderOnlineLobbySettings() {
@@ -421,7 +456,7 @@
       const b = document.createElement('button');
       b.className = `pill ${state.settings.rounds === r ? 'active' : ''}`;
       b.textContent = `${r} Runden`;
-      b.onclick = () => { state.settings.rounds = r; renderOnlineLobbySettings(); };
+      b.onclick = () => { state.settings.rounds = r; renderOnlineLobbySettings(); broadcastLobbySync(); };
       rWrap.appendChild(b);
     });
     const tWrap = $('onlineTimePills');
@@ -430,9 +465,12 @@
       const b = document.createElement('button');
       b.className = `pill ${state.settings.duration === t ? 'active' : ''}`;
       b.textContent = `${t} s`;
-      b.onclick = () => { state.settings.duration = t; renderOnlineLobbySettings(); };
+      b.onclick = () => { state.settings.duration = t; renderOnlineLobbySettings(); broadcastLobbySync(); };
       tWrap.appendChild(b);
     });
+    $('onlineColorCountRange').value = String(state.settings.colorCount);
+    $('onlineColorCountLabel').textContent = String(state.settings.colorCount);
+    renderCategoryPillsInto($('onlineCategoryPills'));
   }
 
   $('onlineColorCountRange').addEventListener('input', (e) => {
@@ -444,14 +482,32 @@
     const wrap = $('onlinePlayerList');
     wrap.innerHTML = '';
     online.players.forEach((p) => {
+      const hasExtra = !!online.extraTimeMap[p.id];
       const row = document.createElement('div');
       row.className = 'player-item';
-      row.innerHTML = `
-        <span class="player-name">${escapeHtml(p.name)} ${p.isHost ? '👑' : ''}</span>
-        <span class="hint">${p.extraTime ? '+10s' : ''}</span>
-      `;
+      if (online.isHost) {
+        row.innerHTML = `
+          <span class="player-name">${escapeHtml(p.name)} ${p.isHost ? '👑' : ''}</span>
+          <button class="toggle-chip ${hasExtra ? 'active' : ''}" data-online-extra="${escapeHtml(p.id)}">+10s</button>
+        `;
+      } else {
+        row.innerHTML = `
+          <span class="player-name">${escapeHtml(p.name)} ${p.isHost ? '👑' : ''}</span>
+          <span class="hint">${hasExtra ? '+10s' : ''}</span>
+        `;
+      }
       wrap.appendChild(row);
     });
+    if (online.isHost) {
+      wrap.querySelectorAll('[data-online-extra]').forEach((btn) => {
+        btn.onclick = () => {
+          const pid = btn.dataset.onlineExtra;
+          online.extraTimeMap[pid] = !online.extraTimeMap[pid];
+          renderOnlinePlayerList();
+          broadcastLobbySync();
+        };
+      });
+    }
     $('btnOnlineStart').classList.toggle('hidden', !online.isHost || online.players.length < 3);
     $('onlineHostSettings').classList.toggle('hidden', !online.isHost);
     $('onlineLobbyWait').classList.toggle('hidden', online.isHost);
@@ -486,6 +542,46 @@
       config: { presence: { key: online.meId }, broadcast: { self: true } }
     });
 
+    function checkOnlineDrawCompletion() {
+      if (!online.isHost || online.phase !== 'drawing' && online.phase !== 'waiting_draw') return;
+      const expected = online.activePlayerIds.length ? online.activePlayerIds : state.players.map((p) => p.id);
+      const presentIds = new Set(online.players.map((p) => p.id));
+      const stillInRound = expected.filter((id) => presentIds.has(id) || !!online.submissions[id]);
+      const allDone = stillInRound.length > 0 && stillInRound.every((id) => !!online.submissions[id]);
+      if (allDone) {
+        online.activePlayerIds = stillInRound;
+        const validIds = stillInRound.filter((id) => online.submissions[id] && online.submissions[id].hasInk);
+        online.channel.send({
+          type: 'broadcast',
+          event: 'start_voting',
+          payload: { isRunoff: false, candidateIds: validIds }
+        });
+      }
+    }
+
+    function checkOnlineVoteCompletion() {
+      if (!online.isHost || (online.phase !== 'voting' && online.phase !== 'waiting_vote')) return;
+      const expected = online.activePlayerIds.length ? online.activePlayerIds : state.players.map((p) => p.id);
+      const presentIds = new Set(online.players.map((p) => p.id));
+      const stillInRound = expected.filter((id) => presentIds.has(id) || !!online.votes[id]);
+      const allVoted = stillInRound.length > 0 && stillInRound.every((id) => !!online.votes[id]);
+      if (allVoted) {
+        const counts = {};
+        state.voteCandidates.forEach((id) => { counts[id] = 0; });
+        Object.values(online.votes).forEach((tid) => {
+          if (counts[tid] !== undefined) counts[tid] += 1;
+        });
+        let maxV = -1;
+        Object.values(counts).forEach((v) => { if (v > maxV) maxV = v; });
+        const leaders = Object.keys(counts).filter((id) => counts[id] === maxV);
+        online.channel.send({
+          type: 'broadcast',
+          event: 'round_result',
+          payload: { leaders, counts, isRunoff: false }
+        });
+      }
+    }
+
     channel.on('presence', { event: 'sync' }, () => {
       const pState = channel.presenceState();
       const list = [];
@@ -499,9 +595,25 @@
       state.players = online.players.map((p) => ({
         id: p.id,
         name: p.name,
-        extraTime: !!p.extraTime,
+        extraTime: !!online.extraTimeMap[p.id],
         score: scoreMap[p.id] || 0
       }));
+      renderOnlinePlayerList();
+      if (online.isHost) {
+        checkOnlineDrawCompletion();
+        checkOnlineVoteCompletion();
+      }
+    });
+
+    channel.on('broadcast', { event: 'lobby_sync' }, ({ payload }) => {
+      if (typeof payload.rounds === 'number') state.settings.rounds = payload.rounds;
+      if (typeof payload.duration === 'number') state.settings.duration = payload.duration;
+      if (typeof payload.colorCount === 'number') state.settings.colorCount = payload.colorCount;
+      if (Array.isArray(payload.categories)) state.settings.categories = payload.categories;
+      if (payload.extraTimeMap && typeof payload.extraTimeMap === 'object') {
+        online.extraTimeMap = payload.extraTimeMap;
+      }
+      renderOnlineLobbySettings();
       renderOnlinePlayerList();
     });
 
@@ -510,6 +622,15 @@
       state.round = payload.round;
       state.settings.rounds = payload.totalRounds;
       state.settings.duration = payload.duration;
+      if (Array.isArray(payload.categories)) state.settings.categories = payload.categories;
+      if (payload.extraTimeMap && typeof payload.extraTimeMap === 'object') {
+        online.extraTimeMap = payload.extraTimeMap;
+      }
+      online.activePlayerIds = Array.isArray(payload.activePlayerIds)
+        ? payload.activePlayerIds
+        : state.players.map((p) => p.id);
+      online.phase = 'drawing';
+      online.lastRoundStart = payload;
       state.currentWord = payload.word;
       state.currentPalette = payload.palette;
       state.isRunoff = false;
@@ -524,7 +645,8 @@
       resetCanvas();
       renderToolbar();
       showScreen('draw');
-      startTimer(state.settings.duration + (online.meExtra ? 10 : 0));
+      const extraSec = online.extraTimeMap[online.meId] ? 10 : 0;
+      startTimer(state.settings.duration + extraSec);
     });
 
     channel.on('broadcast', { event: 'draw_submit' }, ({ payload }) => {
@@ -532,21 +654,18 @@
         dataUrl: payload.dataUrl,
         hasInk: payload.hasInk
       };
-      if (Object.keys(online.submissions).length >= state.players.length) {
-        const validIds = Object.keys(online.submissions).filter((id) => online.submissions[id].hasInk);
-        if (online.isHost) {
-          online.channel.send({
-            type: 'broadcast',
-            event: 'start_voting',
-            payload: { isRunoff: false, candidateIds: validIds }
-          });
-        }
+      const expected = online.activePlayerIds.length ? online.activePlayerIds : state.players.map((p) => p.id);
+      const doneCount = expected.filter((id) => !!online.submissions[id]).length;
+      if (online.isHost) {
+        checkOnlineDrawCompletion();
       } else {
-        $('waitingDesc').textContent = `${Object.keys(online.submissions).length} / ${state.players.length} Bilder abgegeben...`;
+        $('waitingDesc').textContent = `${doneCount} / ${expected.length} Bilder abgegeben...`;
       }
     });
 
     channel.on('broadcast', { event: 'start_voting' }, ({ payload }) => {
+      online.phase = 'voting';
+      online.lastVotePayload = payload;
       state.isRunoff = payload.isRunoff;
       state.voteCandidates = payload.candidateIds;
       online.votes = {};
@@ -617,6 +736,7 @@
               $('waitingBadge').textContent = 'Abstimmung';
               $('waitingTitle').textContent = 'Stimme abgegeben!';
               $('waitingDesc').textContent = 'Warte auf die anderen Spieler...';
+              online.phase = 'waiting_vote';
               showScreen('waiting');
             }
           }, 700);
@@ -628,7 +748,8 @@
 
     channel.on('broadcast', { event: 'vote_cast' }, ({ payload }) => {
       online.votes[payload.voterId] = payload.targetId;
-      if (online.isHost && Object.keys(online.votes).length >= state.players.length) {
+      if (online.isHost) { checkOnlineVoteCompletion(); }
+      if (false && Object.keys(online.votes).length >= state.players.length) {
         const counts = {};
         state.voteCandidates.forEach((id) => { counts[id] = 0; });
         Object.values(online.votes).forEach((tid) => {
@@ -646,6 +767,7 @@
     });
 
     channel.on('broadcast', { event: 'round_result' }, ({ payload }) => {
+      online.phase = 'result';
       payload.leaders.forEach((id) => {
         const p = state.players.find((pl) => pl.id === id);
         if (p) p.score += 1;
@@ -715,6 +837,7 @@
   function sendOnlineRoundStart(roundNum) {
     const entry = pickWord();
     const palette = buildRoundPalette(entry.colors);
+    const activePlayerIds = online.players.map((p) => p.id);
     online.channel.send({
       type: 'broadcast',
       event: 'round_start',
@@ -722,6 +845,9 @@
         round: roundNum,
         totalRounds: state.settings.rounds,
         duration: state.settings.duration,
+        categories: state.settings.categories,
+        extraTimeMap: online.extraTimeMap,
+        activePlayerIds,
         word: entry.word,
         palette
       }
@@ -1356,6 +1482,19 @@
   };
 
   $('btnPlayAgain').onclick = () => showScreen('setup');
+
+  // Reconnect resilience when screen locks or app switches in Online mode
+  document.addEventListener('visibilitychange', () => {
+    if (state.mode !== 'online' || !online.roomCode || !online.meName) return;
+    if (document.visibilityState === 'visible') {
+      clearTimeout(online.reconnectTimer);
+      online.reconnectTimer = setTimeout(() => {
+        if (!online.channel || online.channel.state !== 'joined') {
+          joinOnlineRoom(online.roomCode, online.isHost);
+        }
+      }, 300);
+    }
+  });
 
   // Init
   renderRoundPills();
