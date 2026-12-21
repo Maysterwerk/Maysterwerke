@@ -169,13 +169,38 @@
     <section id="screen-duet-setup" class="screen">
       <div class="card">
         <h2>Bild weiterzeichnen</h2>
-        <p>Spieler 1 bekommt einen Begriff und malt ihn. Danach erhält Spieler 2 das Bild plus einen zweiten Begriff und malt einfach dazu – ganz ohne Punkte!</p>
+        <p>Kooperativ ohne Punkte: Erst malt Spieler 1 einen Begriff, danach malt Spieler 2 einen weiteren Begriff dazu. Auf Wunsch könnt ihr danach beliebig oft am selben Bild weitermalen!</p>
 
-        <label class="field-label" style="margin-top:14px;">Spieler 1</label>
-        <input type="text" id="duetP1Name" value="Spieler 1" maxlength="18" />
+        <div class="pill-group" style="margin-top:12px;">
+          <button class="pill active" id="duetModeLocal">🤝 An einem Gerät</button>
+          <button class="pill" id="duetModeOnline">🌐 Online (2 Geräte)</button>
+        </div>
 
-        <label class="field-label" style="margin-top:10px;">Spieler 2</label>
-        <input type="text" id="duetP2Name" value="Spieler 2" maxlength="18" />
+        <div id="duetLocalFields">
+          <label class="field-label" style="margin-top:14px;">Spieler 1</label>
+          <input type="text" id="duetP1Name" value="Spieler 1" maxlength="18" />
+
+          <label class="field-label" style="margin-top:10px;">Spieler 2</label>
+          <input type="text" id="duetP2Name" value="Spieler 2" maxlength="18" />
+        </div>
+
+        <div id="duetOnlineFields" class="hidden">
+          <label class="field-label" style="margin-top:14px;">Dein Name</label>
+          <input type="text" id="duetOnlineName" placeholder="z. B. Thorsten" maxlength="18" />
+
+          <div class="row" style="margin-top:12px;">
+            <button class="btn btn-accent" id="btnDuetOnlineCreate" style="flex:1;">Duett-Raum erstellen</button>
+          </div>
+
+          <hr style="border:none; border-top:1px solid rgba(255,255,255,0.08); margin:14px 0;" />
+
+          <label class="field-label">Oder Duett-Raum beitreten</label>
+          <div class="row">
+            <input type="text" id="duetOnlineRoom" placeholder="CODE (z. B. DUO4)" maxlength="8" style="flex:1; text-transform:uppercase;" />
+            <button class="btn btn-primary" id="btnDuetOnlineJoin">Beitreten</button>
+          </div>
+          <p id="duetOnlineStatus" class="hint" style="margin-top:8px;"></p>
+        </div>
 
         <label class="field-label" style="margin-top:14px;">Zeit pro Spieler</label>
         <div class="pill-group" id="duetTimePills"></div>
@@ -196,9 +221,10 @@
         </div>
         <p id="duetResultPlayers" class="hint"></p>
       </div>
+      <button class="btn btn-success btn-block" id="btnDuetContinue" style="margin-bottom:8px;">✏️ Noch eine Runde am selben Bild</button>
       <div class="row">
         <button class="btn btn-primary" id="btnDuetExport" style="flex:1;">PNG speichern / teilen</button>
-        <button class="btn btn-accent" id="btnDuetAgain" style="flex:1;">Nächstes Duett</button>
+        <button class="btn btn-accent" id="btnDuetAgain" style="flex:1;">Neues Bild starten</button>
       </div>
     </section>
 
