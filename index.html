@@ -36,7 +36,7 @@
           <div class="mode-icon">🤝</div>
           <div>
             <h3>Pass &amp; Play</h3>
-            <p>Gemeinsam an einem Gerät mit Übergabe-Screen und +10s-Option.</p>
+            <p>Ab 3 Spielern an einem Gerät mit Übergabe-Screen und +10s-Option.</p>
           </div>
         </button>
 
@@ -44,7 +44,15 @@
           <div class="mode-icon">🌐</div>
           <div>
             <h3>Online-Raum</h3>
-            <p>Direkt live gegen Freunde auf dem eigenen Smartphone spielen.</p>
+            <p>Ab 3 Spielern live gegen Freunde auf dem eigenen Smartphone.</p>
+          </div>
+        </button>
+
+        <button class="mode-card" id="modeDuet">
+          <div class="mode-icon">🧑‍🤝‍🧑</div>
+          <div>
+            <h3>Bild weiterzeichnen (2 Spieler)</h3>
+            <p>Kooperativ ohne Punkte: Spieler 1 malt, Spieler 2 malt einen zweiten Begriff dazu!</p>
           </div>
         </button>
 
@@ -156,6 +164,43 @@
       </div>
     </section>
 
+    <!-- DUET SETUP (2 Spieler kooperativ) -->
+    <section id="screen-duet-setup" class="screen">
+      <div class="card">
+        <h2>Bild weiterzeichnen</h2>
+        <p>Spieler 1 bekommt einen Begriff und malt ihn. Danach erhält Spieler 2 das Bild plus einen zweiten Begriff und malt einfach dazu – ganz ohne Punkte!</p>
+
+        <label class="field-label" style="margin-top:14px;">Spieler 1</label>
+        <input type="text" id="duetP1Name" value="Spieler 1" maxlength="18" />
+
+        <label class="field-label" style="margin-top:10px;">Spieler 2</label>
+        <input type="text" id="duetP2Name" value="Spieler 2" maxlength="18" />
+
+        <label class="field-label" style="margin-top:14px;">Zeit pro Spieler</label>
+        <div class="pill-group" id="duetTimePills"></div>
+
+        <label class="field-label" style="margin-top:14px;">Farben pro Schritt: <span id="duetColorCountLabel">6</span></label>
+        <input type="range" id="duetColorCountRange" min="3" max="12" value="6" style="width:100%;" />
+      </div>
+      <button class="btn btn-accent btn-block" id="btnStartDuet">Duett starten! 🎨</button>
+    </section>
+
+    <!-- DUET RESULT -->
+    <section id="screen-duet-result" class="screen">
+      <div class="card center-box">
+        <span class="badge">Gemeinsames Meisterwerk</span>
+        <h2 id="duetResultWords">Katze + Rakete</h2>
+        <div class="canvas-wrap" style="max-width:420px; width:100%;">
+          <img id="duetResultImg" alt="Gemeinsames Bild" style="width:100%; height:100%; object-fit:contain; display:block; background:#fff;" />
+        </div>
+        <p id="duetResultPlayers" class="hint"></p>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="btnDuetExport" style="flex:1;">PNG speichern / teilen</button>
+        <button class="btn btn-accent" id="btnDuetAgain" style="flex:1;">Nächstes Duett</button>
+      </div>
+    </section>
+
     <!-- HANDOFF (Pass&Play) -->
     <section id="screen-handoff" class="screen">
       <div class="card center-box">
@@ -172,7 +217,10 @@
       <div class="draw-hud">
         <div>
           <div class="hint" id="drawSub">Runde 1 / 5</div>
-          <div class="word-badge" id="drawWord">Katze</div>
+          <div class="row" style="gap:6px; flex-wrap:nowrap;">
+            <div class="word-badge" id="drawWord">Katze</div>
+            <button class="btn btn-sm hidden" id="btnRerollWord" title="Anderen Begriff ziehen" style="padding:4px 8px; font-size:0.8rem;">🎲</button>
+          </div>
         </div>
         <div class="timer-badge" id="drawTimer">30</div>
       </div>
