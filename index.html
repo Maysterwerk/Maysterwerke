@@ -3,333 +3,263 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#6366f1" />
-  <title>Maysterwerke – Das Mal-Battle</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Wort-Mastermind</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div class="app">
+  <div id="app">
     <header class="topbar">
-      <div class="brand">
-        <img src="./assets/icon.svg" alt="Maysterwerke Logo" />
-        <span>Maysterwerke</span>
+      <div class="icon-group">
+        <button id="btn-help" class="icon-btn" type="button" aria-label="Anleitung">?</button>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Sound umschalten">🔊</button>
       </div>
-      <div class="row">
-        <button id="btnInstall" class="btn btn-sm hidden">📲 Installieren</button>
-        <button id="btnHome" class="btn btn-sm hidden">🏠 Menü</button>
+      <div class="title-wrap">
+        <h1>WORT-MASTERMIND</h1>
+        <p id="subtitle">Tageswort • 5 Buchstaben • A–Z</p>
+      </div>
+      <div class="icon-group">
+        <button id="btn-stats" class="icon-btn" type="button" aria-label="Statistik">📊</button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Einstellungen">⚙️</button>
       </div>
     </header>
 
-    <!-- HOME -->
-    <section id="screen-home" class="screen active">
-      <div class="card">
-        <h1>Das Mal-Battle</h1>
-        <p>Alle bekommen denselben Begriff. Schnell zeichnen, abstimmen, Punkte sammeln!</p>
+    <section class="mode-bar">
+      <button id="btn-mode-daily" class="mode-btn active" type="button">Tageswort</button>
+      <button id="btn-mode-free" class="mode-btn" type="button">Freies Spiel</button>
+      <button id="btn-mode-duel" class="mode-btn" type="button">Duell</button>
+      <span id="badge-info" class="badge">#--</span>
+    </section>
+
+    <section id="duel-bar" class="duel-bar hidden" aria-live="polite">
+      <div class="duel-bar-meta">
+        <span id="duel-round-label" class="duel-pill">Runde 1/5</span>
+        <span id="duel-code-label" class="duel-code">Code: ------</span>
+        <span id="duel-players-count" class="duel-pill">0/0 fertig</span>
       </div>
-
-      <div class="mode-grid">
-        <button class="mode-card" id="modePassPlay">
-          <div class="mode-icon">🤝</div>
-          <div>
-            <h3>Pass &amp; Play</h3>
-            <p>Ab 3 Spielern an einem Gerät mit Übergabe-Screen und +10s-Option.</p>
-          </div>
-        </button>
-
-        <button class="mode-card" id="modeOnline">
-          <div class="mode-icon">🌐</div>
-          <div>
-            <h3>Online-Raum</h3>
-            <p>Ab 3 Spielern live gegen Freunde auf dem eigenen Smartphone.</p>
-          </div>
-        </button>
-
-        <button class="mode-card" id="modeDuet">
-          <div class="mode-icon">🧑‍🤝‍🧑</div>
-          <div>
-            <h3>Bild weiterzeichnen (2+ Spieler)</h3>
-            <p>Kooperativ ohne Punkte: Reihum malt jeder einen neuen Begriff ins selbe Bild!</p>
-          </div>
-        </button>
-
-        <button class="mode-card" id="modeFree">
-          <div class="mode-icon">🎨</div>
-          <div>
-            <h3>Freies Malen</h3>
-            <p>Ohne Timer &amp; ohne Voting – mit PNG-Export.</p>
-          </div>
-        </button>
+      <div class="duel-bar-actions">
+        <button id="btn-duel-share" class="duel-mini-btn" type="button">Link kopieren</button>
+        <button id="btn-duel-standings" class="duel-mini-btn" type="button">Stand</button>
+        <button id="btn-duel-lobby" class="duel-mini-btn" type="button">Raum</button>
       </div>
     </section>
 
-    <!-- SETUP (Pass&Play) -->
-    <section id="screen-setup" class="screen">
-      <div class="card">
-        <h2>Spiel-Einstellungen</h2>
-        <label class="field-label">Rundenanzahl</label>
-        <div class="pill-group" id="roundsPills"></div>
+    <main class="board-area">
+      <div id="board" class="board" aria-live="polite"></div>
+    </main>
 
-        <label class="field-label" style="margin-top:14px;">Zeit pro Runde</label>
-        <div class="pill-group" id="timePills"></div>
-
-        <label class="field-label" style="margin-top:14px;">Anzahl Farben pro Runde: <span id="colorCountLabel">6</span></label>
-        <input type="range" id="colorCountRange" min="3" max="14" value="6" style="width:100%;" />
-
-        <label class="field-label" style="margin-top:14px;">Kategorien (einzeln wählbar oder alle)</label>
-        <div class="pill-group" id="categoryPills"></div>
+    <footer id="footer" class="footer">
+      <div id="post-game-bar" class="post-game-bar hidden">
+        <button id="btn-post-stats" class="btn btn-secondary" type="button">Statistik ansehen</button>
+        <button id="btn-post-new" class="btn btn-primary" type="button">Neues Wort ↻</button>
       </div>
 
-      <div class="card">
-        <div class="row-between">
-          <h3>Spieler</h3>
-          <span class="hint">Namen direkt antippen · <strong>+10s</strong> für jüngere</span>
-        </div>
-        <div class="row" style="margin-top:8px;">
-          <input type="text" id="newPlayerName" placeholder="Weiteren Spieler hinzufügen..." style="flex:1;" maxlength="18" />
-          <button class="btn btn-primary" id="btnAddPlayer">+</button>
-        </div>
-        <div id="playerList"></div>
-      </div>
-
-      <button class="btn btn-accent btn-block" id="btnStartGame">Los geht's! 🎨</button>
-    </section>
-
-    <!-- ONLINE ENTRY -->
-    <section id="screen-online" class="screen">
-      <div class="card">
-        <h2>Online-Raum</h2>
-        <p>Mit fester Supabase-Verbindung – einfach Name eingeben und Raum erstellen oder beitreten.</p>
-
-        <label class="field-label" style="margin-top:12px;">Dein Name</label>
-        <input type="text" id="onlineName" placeholder="z. B. Thorsten" maxlength="18" />
-
-
-
-        <div class="row" style="margin-top:14px;">
-          <button class="btn btn-accent" id="btnOnlineCreate" style="flex:1;">Neuen Raum erstellen</button>
-        </div>
-
-        <hr style="border:none; border-top:1px solid rgba(255,255,255,0.08); margin:16px 0;" />
-
-        <label class="field-label">Oder bestehendem Raum beitreten</label>
-        <div class="row">
-          <input type="text" id="onlineRoom" placeholder="CODE (z. B. MAL4)" maxlength="8" style="flex:1; text-transform:uppercase;" />
-          <button class="btn btn-primary" id="btnOnlineJoin">Beitreten</button>
-        </div>
-        <p id="onlineStatus" class="hint" style="margin-top:10px;"></p>
-      </div>
-    </section>
-
-    <!-- ONLINE LOBBY -->
-    <section id="screen-online-lobby" class="screen">
-      <div class="card center-box">
-        <span class="badge">Online-Lobby</span>
-        <div class="room-code-badge" id="lobbyRoomCode">MAL4</div>
-        <p class="hint">Teile diesen Code mit den anderen Spielern.</p>
-      </div>
-
-      <div class="card" id="onlineHostSettings">
-        <h3>Runden-Einstellungen</h3>
-        <label class="field-label">Rundenanzahl</label>
-        <div class="pill-group" id="onlineRoundsPills"></div>
-
-        <label class="field-label" style="margin-top:12px;">Zeit pro Runde</label>
-        <div class="pill-group" id="onlineTimePills"></div>
-
-        <label class="field-label" style="margin-top:12px;">Farben pro Runde: <span id="onlineColorCountLabel">6</span></label>
-        <input type="range" id="onlineColorCountRange" min="3" max="14" value="6" style="width:100%;" />
-
-        <label class="field-label" style="margin-top:12px;">Kategorien (einzeln wählbar oder alle)</label>
-        <div class="pill-group" id="onlineCategoryPills"></div>
-      </div>
-
-      <div class="card">
-        <h3>Mitspieler im Raum</h3>
-        <div id="onlinePlayerList"></div>
-      </div>
-
-      <button class="btn btn-accent btn-block hidden" id="btnOnlineStart">Runde starten! 🎨</button>
-      <p id="onlineLobbyWait" class="hint" style="text-align:center;">Warte darauf, dass der Host das Spiel startet...</p>
-    </section>
-
-    <!-- ONLINE WAITING -->
-    <section id="screen-waiting" class="screen">
-      <div class="card center-box">
-        <span class="badge" id="waitingBadge">Bitte warten</span>
-        <h2 id="waitingTitle">Bild abgegeben!</h2>
-        <p id="waitingDesc">Warte auf die anderen Spieler...</p>
-        <div id="duetOnlineLobbyList" style="width:100%; margin-top:12px;"></div>
-        <button class="btn btn-accent btn-block hidden" id="btnDuetOnlineStart" style="margin-top:12px;">Gemeinsam starten! 🎨</button>
-      </div>
-    </section>
-
-    <!-- DUET SETUP (2 Spieler kooperativ) -->
-    <section id="screen-duet-setup" class="screen">
-      <div class="card">
-        <h2>Bild weiterzeichnen</h2>
-        <p>Kooperativ ohne Punkte: Erst malt Spieler 1 einen Begriff, danach malt Spieler 2 einen weiteren Begriff dazu. Auf Wunsch könnt ihr danach beliebig oft am selben Bild weitermalen!</p>
-
-        <div class="pill-group" style="margin-top:12px;">
-          <button class="pill active" id="duetModeLocal">🤝 An einem Gerät</button>
-          <button class="pill" id="duetModeOnline">🌐 Online (2+ Geräte)</button>
-        </div>
-
-        <div id="duetLocalFields">
-          <div class="row-between" style="margin-top:14px;">
-            <label class="field-label" style="margin:0;">Mitspieler (ab 2)</label>
-          </div>
-          <div class="row" style="margin-top:8px;">
-            <input type="text" id="duetNewPlayerName" placeholder="Weiteren Spieler hinzufügen..." style="flex:1;" maxlength="18" />
-            <button class="btn btn-primary" id="btnDuetAddPlayer">+</button>
-          </div>
-          <div id="duetPlayerList" style="margin-top:8px;"></div>
-        </div>
-
-        <div id="duetOnlineFields" class="hidden">
-          <label class="field-label" style="margin-top:14px;">Dein Name</label>
-          <input type="text" id="duetOnlineName" placeholder="z. B. Thorsten" maxlength="18" />
-
-          <div class="row" style="margin-top:12px;">
-            <button class="btn btn-accent" id="btnDuetOnlineCreate" style="flex:1;">Duett-Raum erstellen</button>
-          </div>
-
-          <hr style="border:none; border-top:1px solid rgba(255,255,255,0.08); margin:14px 0;" />
-
-          <label class="field-label">Oder Duett-Raum beitreten</label>
-          <div class="row">
-            <input type="text" id="duetOnlineRoom" placeholder="CODE (z. B. DUO4)" maxlength="8" style="flex:1; text-transform:uppercase;" />
-            <button class="btn btn-primary" id="btnDuetOnlineJoin">Beitreten</button>
-          </div>
-          <p id="duetOnlineStatus" class="hint" style="margin-top:8px;"></p>
-        </div>
-
-        <label class="field-label" style="margin-top:14px;">Zeit pro Spieler</label>
-        <div class="pill-group" id="duetTimePills"></div>
-
-        <label class="field-label" style="margin-top:14px;">Farben pro Schritt: <span id="duetColorCountLabel">6</span></label>
-        <input type="range" id="duetColorCountRange" min="3" max="14" value="6" style="width:100%;" />
-      </div>
-      <button class="btn btn-accent btn-block" id="btnStartDuet">Duett starten! 🎨</button>
-    </section>
-
-    <!-- DUET RESULT -->
-    <section id="screen-duet-result" class="screen">
-      <div class="card center-box">
-        <span class="badge">Gemeinsames Meisterwerk</span>
-        <h2 id="duetResultWords">Katze + Rakete</h2>
-        <div class="canvas-wrap" style="max-width:420px; width:100%;">
-          <img id="duetResultImg" alt="Gemeinsames Bild" style="width:100%; height:100%; object-fit:contain; display:block; background:#fff;" />
-        </div>
-        <p id="duetResultPlayers" class="hint"></p>
-      </div>
-      <button class="btn btn-success btn-block" id="btnDuetContinue" style="margin-bottom:8px;">✏️ Weiter am selben Bild zeichnen</button>
-      <div class="row">
-        <button class="btn btn-primary" id="btnDuetExport" style="flex:1;">PNG speichern / teilen</button>
-        <button class="btn btn-accent" id="btnDuetAgain" style="flex:1;">Neues Bild starten</button>
-      </div>
-    </section>
-
-    <!-- HANDOFF (Pass&Play) -->
-    <section id="screen-handoff" class="screen">
-      <div class="card center-box">
-        <span class="badge" id="handoffRound">Runde 1 / 5</span>
-        <h2 id="handoffPlayer">Spieler 1 ist dran!</h2>
-        <p id="handoffExtra" class="hidden" style="color:#fde047; font-weight:700;">⭐ +10 Sekunden Extra-Zeit aktiv</p>
-        <p>Gib das Gerät weiter. Erst antippen, wenn niemand sonst mitschaut.</p>
-        <button class="btn btn-primary btn-block" id="btnRevealWord">Begriff anzeigen &amp; starten</button>
-      </div>
-    </section>
-
-    <!-- DRAW -->
-    <section id="screen-draw" class="screen">
-      <div class="draw-hud">
-        <div>
-          <div class="hint" id="drawSub">Runde 1 / 5</div>
-          <div class="row" style="gap:6px; flex-wrap:nowrap;">
-            <div class="word-badge" id="drawWord">Katze</div>
-            <button class="btn btn-sm hidden" id="btnRerollWord" title="Anderen Begriff ziehen" style="padding:4px 8px; font-size:0.8rem;">🎲</button>
-          </div>
-        </div>
-        <div class="timer-badge" id="drawTimer">30</div>
-      </div>
-
-      <div class="canvas-wrap">
-        <canvas id="drawCanvas" width="600" height="600"></canvas>
-        <div id="canvasToast" class="canvas-toast"></div>
-      </div>
-
-      <div class="toolbar">
-        <div class="color-palette" id="colorPalette"></div>
-        <div class="row-between">
-          <div class="row" id="sizePicker"></div>
-          <div class="row">
-            <button class="btn btn-sm" id="btnEraser" title="Radierer">🧽</button>
-            <button class="btn btn-sm" id="btnUndo" title="Rückgängig">↩️</button>
-            <button class="btn btn-sm" id="btnClear" title="Alles löschen">🗑️</button>
-          </div>
-        </div>
-        <div class="row">
-          <button class="btn btn-success btn-block hidden" id="btnFinishDraw">Fertig! Abgeben</button>
-          <button class="btn btn-primary btn-block hidden" id="btnExportPng">PNG speichern / teilen</button>
+      <div id="solution-banner" class="solution-banner hidden">
+        <div class="solution-banner-label">Richtiges Lösungswort</div>
+        <div id="solution-banner-tiles" class="solution-tiles"></div>
+        <div class="solution-banner-actions">
+          <button id="btn-banner-stats" class="btn btn-secondary" type="button">Statistik</button>
+          <button id="btn-banner-new" class="btn btn-primary" type="button">Neues Wort ↻</button>
         </div>
       </div>
-    </section>
 
-    <!-- VOTING HANDOFF / GALLERY -->
-    <section id="screen-vote-handoff" class="screen">
-      <div class="card center-box">
-        <span class="badge" id="voteRoundBadge">Abstimmung</span>
-        <h2 id="votePlayerTitle">Spieler 1 stimmt ab</h2>
-        <p>Wähle deinen Favoriten (für das eigene Bild darf nicht gestimmt werden).</p>
-        <button class="btn btn-primary btn-block" id="btnOpenGallery">Galerie öffnen</button>
-      </div>
-    </section>
-
-    <section id="screen-gallery" class="screen">
-      <div class="card row-between">
-        <div>
-          <h3 id="galleryTitle">Galerie-Voting</h3>
-          <p id="gallerySub">Begriff: ...</p>
-        </div>
-        <span class="badge" id="galleryVoterBadge">Voter</span>
-      </div>
-      <div class="gallery-grid" id="galleryGrid"></div>
-    </section>
-
-    <!-- ROUND RESULT -->
-    <section id="screen-result" class="screen">
-      <div class="card center-box">
-        <span class="badge" id="resultBadge">Rundenergebnis</span>
-        <h2 id="resultTitle">Sieger!</h2>
-        <p id="resultDesc"></p>
-        <div id="resultWinners" class="gallery-grid" style="width:100%;"></div>
-      </div>
-      <div class="card">
-        <h3>Zwischenstand</h3>
-        <div id="scoreboard"></div>
-      </div>
-      <button class="btn btn-primary btn-block" id="btnNextRound">Nächste Runde</button>
-    </section>
-
-    <!-- GAME OVER -->
-    <section id="screen-gameover" class="screen">
-      <div class="card center-box">
-        <div style="font-size:3rem;">🏆</div>
-        <h1 id="finalWinner">Gewinner!</h1>
-        <p>Alle Runden sind gespielt.</p>
-      </div>
-      <div class="card">
-        <h3>Endstand</h3>
-        <div id="finalScoreboard"></div>
-      </div>
-      <button class="btn btn-accent btn-block" id="btnPlayAgain">Nochmal spielen</button>
-    </section>
+      <div id="keyboard" class="keyboard"></div>
+      <button id="btn-submit" type="button" class="btn submit-btn" disabled>BESTÄTIGEN</button>
+    </footer>
   </div>
 
-  <script src="./app.js"></script>
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="assertive">
+    <span id="toast-text"></span>
+    <button id="btn-toast-allow" class="toast-action hidden" type="button">Freie Wörter erlauben & übernehmen</button>
+  </div>
+
+  <!-- Pop-up: Lösung bei Niederlage (nur per Button schließbar) -->
+  <div id="modal-solution" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-danger">
+      <h2>Schade! Das richtige Wort war:</h2>
+      <div id="modal-solution-tiles" class="solution-tiles"></div>
+      <button id="btn-solution-to-stats" class="btn btn-primary w-full" type="button">Weiter zur Statistik</button>
+    </div>
+  </div>
+
+  <!-- Modal: Anleitung -->
+  <div id="modal-help" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Spielanleitung</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-help">✕</button>
+      </div>
+      <p>Errate das gesuchte deutsche Wort in 6 Versuchen.</p>
+      <ul class="help-list">
+        <li><span class="dot dot-correct"></span> <strong>Grün:</strong> Buchstabe an der richtigen Stelle.</li>
+        <li><span class="dot dot-present"></span> <strong>Orange:</strong> Buchstabe im Wort, aber falsche Stelle.</li>
+        <li><span class="dot dot-absent"></span> <strong>Grau:</strong> Buchstabe nicht (bzw. nicht öfter) im Wort.</li>
+        <li><span class="dot dot-multi"></span> <strong>2× Badge auf der Taste:</strong> Dieser Buchstabe kommt mindestens doppelt vor.</li>
+      </ul>
+      <p class="muted">In den Einstellungen kannst du Wortlänge (4/5/6), echte Umlaute (Ä/Ö/Ü/ß) und die automatische Übernahme grüner Buchstaben wählen.</p>
+    </div>
+  </div>
+
+  <!-- Modal: Einstellungen -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Einstellungen</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-settings">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Wortlänge</strong>
+          <div class="muted">Gilt für Tageswort & Freies Spiel</div>
+        </div>
+        <div class="seg-group" id="length-selector">
+          <button class="seg-btn" type="button" data-len="4">4</button>
+          <button class="seg-btn active" type="button" data-len="5">5</button>
+          <button class="seg-btn" type="button" data-len="6">6</button>
+        </div>
+      </div>
+
+      <label class="setting-row toggle-row">
+        <div>
+          <strong>Umlaute (Ä/Ö/Ü/ß)</strong>
+          <div class="muted">Erweitert Tastatur & Wortliste</div>
+        </div>
+        <input id="opt-umlauts" type="checkbox" />
+      </label>
+
+      <label class="setting-row toggle-row">
+        <div>
+          <strong>Grüne Buchstaben übernehmen</strong>
+          <div class="muted">Trägt Treffer direkt in die nächste Reihe ein</div>
+        </div>
+        <input id="opt-autofill" type="checkbox" checked />
+      </label>
+
+      <label class="setting-row toggle-row">
+        <div>
+          <strong>Freie Wörter erlauben</strong>
+          <div class="muted">Akzeptiert beliebige Buchstabenkombinationen</div>
+        </div>
+        <input id="opt-allow-any" type="checkbox" />
+      </label>
+
+      <div id="dict-info" class="dict-info">Wörterbuch wird geladen …</div>
+    </div>
+  </div>
+
+  <!-- Modal: Statistik -->
+  <div id="modal-stats" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Statistik</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-stats">✕</button>
+      </div>
+      <div class="muted" id="stats-scope-label">Wortlänge 5</div>
+      <div class="stats-grid">
+        <div class="stat-box"><strong id="stat-played">0</strong><span>Gespielt</span></div>
+        <div class="stat-box"><strong id="stat-winpct">0%</strong><span>Gewonnen</span></div>
+        <div class="stat-box"><strong id="stat-streak">0</strong><span>Serie</span></div>
+        <div class="stat-box"><strong id="stat-max">0</strong><span>Rekord</span></div>
+      </div>
+      <div id="stats-dist" class="stats-dist"></div>
+      <button id="btn-stats-new-game" class="btn btn-primary w-full" type="button">Neues Freies Spiel</button>
+    </div>
+  </div>
+
+
+  <!-- Modal: Duell erstellen / beitreten -->
+  <div id="modal-duel" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card duel-card">
+      <div class="modal-header">
+        <h2>Mehrspieler-Duell</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-duel">✕</button>
+      </div>
+
+      <div class="duel-grid-2">
+        <label class="duel-field">
+          <span>Dein Name</span>
+          <input id="duel-name" type="text" maxlength="20" placeholder="z. B. Thorsten" />
+        </label>
+        <label class="duel-field">
+          <span>Runden (frei wählbar)</span>
+          <input id="duel-rounds" type="number" min="1" max="20" value="5" />
+        </label>
+      </div>
+
+      <div class="duel-grid-2">
+        <label class="duel-field">
+          <span>Raum-Code (zum Beitreten)</span>
+          <input id="duel-join-code" type="text" maxlength="10" placeholder="z. B. K7M2P9" />
+        </label>
+        <div class="duel-field duel-align-end">
+          <button id="btn-duel-join" class="btn btn-secondary w-full" type="button">Beitreten</button>
+        </div>
+      </div>
+
+      <button id="btn-duel-create" class="btn btn-primary w-full" type="button">Neues Duell erstellen & Link kopieren</button>
+
+      <details class="duel-config">
+        <summary>Supabase-Verbindung (einmalig einrichten)</summary>
+        <label class="duel-field">
+          <span>Supabase URL</span>
+          <input id="duel-sb-url" type="url" placeholder="https://xxxx.supabase.co" />
+        </label>
+        <label class="duel-field">
+          <span>Supabase Anon Key</span>
+          <input id="duel-sb-key" type="text" placeholder="eyJ..." />
+        </label>
+        <button id="btn-duel-save-config" class="btn btn-secondary w-full" type="button">Verbindung speichern</button>
+        <pre id="duel-sql-hint" class="duel-sql">create table if not exists public.duel_rooms (
+  code text primary key,
+  rounds int not null default 5,
+  word_length int not null default 5,
+  use_umlauts boolean not null default false,
+  dict_version text not null default 'fallback',
+  words jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.duel_results (
+  code text not null references public.duel_rooms(code) on delete cascade,
+  player_id text not null,
+  player_name text not null,
+  round_results jsonb not null default '[]'::jsonb,
+  total_score int not null default 0,
+  total_ms bigint not null default 0,
+  completed boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (code, player_id)
+);
+
+alter table public.duel_rooms enable row level security;
+alter table public.duel_results enable row level security;
+create policy "public_duel_rooms" on public.duel_rooms for all using (true) with check (true);
+create policy "public_duel_results" on public.duel_results for all using (true) with check (true);</pre>
+      </details>
+
+      <div id="duel-status-msg" class="muted"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Duell-Gesamtergebnis -->
+  <div id="modal-duel-standings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card duel-card">
+      <div class="modal-header">
+        <h2>Duell-Gesamtergebnis</h2>
+        <button class="icon-btn modal-close" type="button" data-close="modal-duel-standings">✕</button>
+      </div>
+      <div id="duel-standings-meta" class="muted"></div>
+      <div id="duel-standings-list" class="duel-standings-list"></div>
+      <div class="solution-banner-actions">
+        <button id="btn-duel-copy-link" class="btn btn-secondary" type="button">Einladungslink</button>
+        <button id="btn-duel-next-round" class="btn btn-primary" type="button">Nächste Runde</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>
